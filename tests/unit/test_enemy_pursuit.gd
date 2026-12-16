@@ -218,3 +218,54 @@ func test_replanning_next_to_wall_never_opens_blocked_cells() -> void:
 	await get_tree().physics_frame
 	await pursue_for_frames(240)
 	assert_lt(enemy.position.distance_to(goal), 0.8, "retry still resumes after removal")
+
+
+func test_long_detour_reaches_memory_through_only_open_end() -> void:
+	var goal := remember_position_and_hide_player()
+	player.position.x = 35
+	# Near end at z=-9, far end outside even the expanded search.
+	box(Vector3(0, 1.5, 6), Vector3(2, 3, 30))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await pursue_for_frames(1)
+	assert_false(enemy.navigation.path.is_empty(), "route extends beyond the local grid")
+	if enemy.navigation.path.is_empty():
+		return
+	var crossed := false
+	for i in 660:
+		if absf(enemy.position.x) < 1:
+			crossed = true
+			assert_lt(enemy.position.z, -9.3)
+		if enemy.position.distance_to(goal) < 0.6:
+			break
+		await pursue_for_frames(1)
+	assert_true(crossed)
+	assert_lt(enemy.position.distance_to(goal), 0.8)
+	assert_eq(enemy.last_seen, goal)
+	assert_false(enemy.aiming)
+
+
+func test_long_detour_retry_observes_changes_outside_local_grid() -> void:
+	var goal := remember_position_and_hide_player()
+	box(Vector3(0, 1.5, 0), Vector3(2, 3, 18))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var nav = enemy.navigation
+	nav.build_path(enemy, goal, player)
+	assert_false(nav.path.is_empty())
+	if nav.path.is_empty():
+		return
+	var side := 0.0
+	for point in nav.path:
+		if point.x == 0:
+			side = signf(point.y)
+	assert_ne(side, 0.0)
+	box(Vector3(0, 1.5, side * 15), Vector3(2, 3, 12))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	nav.direction(enemy, goal, player)
+	nav.direction(enemy, goal, player, 1.0)
+	assert_false(nav.path.is_empty())
+	for point in nav.path:
+		if point.x == 0:
+			assert_lt(point.y * side, -9.0, "retry uses the other end")

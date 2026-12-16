@@ -4,6 +4,7 @@ extends RefCounted
 # than district coordinates, so the same enemy works in missions and labs.
 const STEP := 1.0
 const DETOUR_MARGIN := 6.0
+const EXTENDED_MARGIN := 15
 const MAX_DISTANCE := 25.0
 const ARRIVAL_DISTANCE := 0.4
 const RETRY_SECONDS := 0.75
@@ -65,11 +66,7 @@ func build_path(actor: CharacterBody3D, goal: Vector3, target: CharacterBody3D) 
 		return
 	var first := Vector2i((start.min(finish) - Vector2.ONE * DETOUR_MARGIN).floor())
 	var last := Vector2i((start.max(finish) + Vector2.ONE * DETOUR_MARGIN).ceil())
-	var grid := AStarGrid2D.new()
-	grid.region = Rect2i(first, last - first + Vector2i.ONE)
-	grid.cell_size = Vector2.ONE * STEP
-	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
-	grid.update()
+	var region := Rect2i(first, last - first + Vector2i.ONE)
 	var query := PhysicsShapeQueryParameters3D.new()
 	var shape := CapsuleShape3D.new()
 	# Extra half-cell clearance keeps the segments between samples off corners.
@@ -79,11 +76,8 @@ func build_path(actor: CharacterBody3D, goal: Vector3, target: CharacterBody3D) 
 	query.collision_mask = actor.collision_mask
 	query.exclude = [actor.get_rid(), target.get_rid()]
 	var space := actor.get_world_3d().direct_space_state
-	for x in range(first.x, last.x + 1):
-		for z in range(first.y, last.y + 1):
-			query.transform = Transform3D(Basis.IDENTITY, Vector3(x * STEP, actor.global_position.y + 0.9, z * STEP))
-			if not space.intersect_shape(query, 1).is_empty():
-				grid.set_point_solid(Vector2i(x, z))
+	var height := actor.global_position.y + 0.9
+	var grid := sample_grid(region, space, query, height)
 	var from := Vector2i(start.round())
 	var to := Vector2i(finish.round())
 	# Never open a blocked cell or use a partial path through an obstacle.
@@ -116,3 +110,31 @@ func build_path(actor: CharacterBody3D, goal: Vector3, target: CharacterBody3D) 
 			return
 	path = grid.get_point_path(from, to)
 	index = 0
+	if path.is_empty():
+		# The start connector may have changed both the capsule and its motion.
+		shape.radius = 0.36 + STEP * 0.5
+		query.motion = Vector3.ZERO
+		var wider := region.grow(EXTENDED_MARGIN - int(DETOUR_MARGIN))
+		var expanded := sample_grid(wider, space, query, height, grid)
+		path = expanded.get_point_path(from, to)
+
+
+# Reuse samples only within this plan. A later retry sees moving obstacles.
+func sample_grid(region: Rect2i, space: PhysicsDirectSpaceState3D,
+		query: PhysicsShapeQueryParameters3D, height: float, inner: AStarGrid2D = null) -> AStarGrid2D:
+	var grid := AStarGrid2D.new()
+	grid.region = region
+	grid.cell_size = Vector2.ONE * STEP
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	grid.update()
+	for x in range(region.position.x, region.end.x):
+		for z in range(region.position.y, region.end.y):
+			var cell := Vector2i(x, z)
+			if inner != null and inner.is_in_boundsv(cell):
+				if inner.is_point_solid(cell):
+					grid.set_point_solid(cell)
+				continue
+			query.transform = Transform3D(Basis.IDENTITY, Vector3(x * STEP, height, z * STEP))
+			if not space.intersect_shape(query, 1).is_empty():
+				grid.set_point_solid(cell)
+	return grid
