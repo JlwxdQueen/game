@@ -8,7 +8,7 @@ func test_existing_assets_resolve_and_return_copies() -> void:
 	assert_eq(library.list_assets("vehicles").size(), 4)
 	var assets := library.list_assets()
 	assets[0].size[0] = 999
-	assert_ne(library.entries[assets[0].id].size[0], 999)
+	assert_ne(library.entries[assets[0].id].size[0], 999.0)
 func test_invalid_or_duplicate_registration_is_rejected() -> void:
 	var library := Library.new()
 	library.scan()
