@@ -21,6 +21,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(groups_for(['scripts/world.gd']),{'all'})
     def test_dependency_selection_includes_integration(self):
         legacy,gut=select(groups_for(['scripts/pistol.gd']))
+        self.assertIn('police',legacy)
         self.assertIn('pistol',legacy);self.assertIn('missions',legacy);self.assertIn('logistics',legacy);self.assertIn('district',legacy);self.assertIn('test_scene_loading',gut)
     def test_unknown_suite_fails_instead_of_skipping(self):
         with self.assertRaises(ValueError):select({'typo'})

@@ -1,5 +1,6 @@
 extends Node3D
 
+signal shot_committed
 signal fired(origin: Vector3, endpoint: Vector3, hit_target: bool)
 signal feedback(message: String)
 
@@ -85,6 +86,7 @@ func try_fire() -> bool:
 	var query := PhysicsRayQueryParameters3D.create(origin, endpoint)
 	query.exclude = [actor.get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	shot_committed.emit()
 	var hit_target := false
 	if not hit.is_empty():
 		endpoint = hit.position

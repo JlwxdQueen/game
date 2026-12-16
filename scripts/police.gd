@@ -187,6 +187,15 @@ func start_chase() -> bool:
 	return true
 
 
+# A report supplies one location, never visual contact or a new arrest timer.
+func report_shot(at: Vector3) -> void:
+	if state not in [State.PURSUIT, State.SEARCHING]:
+		return
+	last_seen = at
+	unseen_seconds = 0.0
+	repath_remaining = 0.0
+
+
 func _physics_process(delta: float) -> void:
 	if state in [State.IDLE, State.ARRESTED] or world.player.dead:
 		return
@@ -271,7 +280,7 @@ func status_text() -> String:
 	if arrest_seconds > 0.0:
 		return "★ РОЗЫСК · УХОДИ! Задержание через %.1f с" % maxf(0, ARREST_SECONDS - arrest_seconds)
 	if state == State.SEARCHING:
-		return "★ ПОИСК · Потеря контакта: %.1f / %.1f с" % [unseen_seconds, ESCAPE_SECONDS]
+		return "★ ПОИСК · Без новых сведений: %.1f / %.1f с" % [unseen_seconds, ESCAPE_SECONDS]
 	return "★ РОЗЫСК · Патруль видит тебя · оторвись или скройся за зданиями"
 
 

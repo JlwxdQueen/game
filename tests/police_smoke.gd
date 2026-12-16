@@ -36,6 +36,46 @@ func reset_operations() -> void:
 	world.player.camera = null
 
 
+func check_street_reports() -> void:
+	reset_operations()
+	var patrol: CharacterBody3D = world.police
+	var gun: Node3D = world.player.pistol
+	await frames(5)
+	check(gun.try_fire() and not patrol.active(), "practice at spawn stays available")
+	await frames(16)
+	world.player.position = Positions.CLEAR_PLAYER
+	check(world.missions.start("delivery"), "delivery starts before mission shot")
+	check(gun.try_fire() and not patrol.active(), "mission shots do not start a pursuit")
+	world.missions.abandon()
+	check(not gun.try_fire() and not patrol.active(), "rejected request cannot trigger a report")
+	await frames(16)
+	world.player.position = Positions.CLEAR_PLAYER
+	check(gun.try_fire() and patrol.active(), "street shot starts pursuit without P")
+	var spent: int = gun.magazine
+	check(world.checkpoint.magazine == spent and world.checkpoint.police.state == PoliceScript.State.IDLE, "checkpoint includes spent round but no patrol")
+	await frames(16)
+	patrol.position = Positions.WALL_FRONT
+	world.player.position = Positions.WALL_BACK
+	check(patrol.state == PoliceScript.State.PURSUIT and gun.try_fire() and patrol.last_seen == world.player.position, "report survives the frame before contact loss")
+	await frames(16)
+	world.player.position.x += 2
+	check(patrol.state == PoliceScript.State.SEARCHING, "patrol loses sight behind block")
+	patrol.unseen_seconds = 4.9
+	var parked: Vector3 = patrol.position
+	var report: Vector3 = world.player.position
+	check(gun.try_fire() and patrol.last_seen == report and patrol.unseen_seconds == 0.0, "another shot updates search location and timer")
+	check(patrol.position == parked and patrol.state == PoliceScript.State.SEARCHING and patrol.repath_remaining == 0.0, "report redirects same patrol without visual contact")
+	world.player.position.x += 3
+	await frames(12)
+	check(patrol.active() and patrol.last_seen == report, "search continues at report without tracking hidden movement")
+	world.player.take_damage(100)
+	action("retry")
+	check(not patrol.active() and gun.magazine == spent and world.missions.results.size() == 1, "retry preserves first report checkpoint and accepted operation")
+	var previous: Dictionary = world.checkpoint
+	world.player.position = Vector3(500, 0, 500)
+	check(gun.try_fire() and not patrol.active() and world.checkpoint == previous, "failed dispatch leaves checkpoint intact")
+
+
 func run_checks() -> void:
 	world = load("res://scenes/main.tscn").instantiate()
 	root.add_child(world)
@@ -140,6 +180,7 @@ func run_checks() -> void:
 	world.start_chase()
 	world.reset_positions()
 	check(not police.active() and police.collision_layer == 0 and world.economy.cash == 800, "full reset clears wanted level and patrol")
+	await check_street_reports()
 	print("CHECKS COMPLETE; failures=", failures)
 	world.queue_free()
 	await process_frame

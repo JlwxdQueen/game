@@ -1,5 +1,6 @@
 extends Node3D
 
+const PRACTICE_RADIUS := 16.0
 const Layout = preload("res://scripts/district_layout.gd")
 const DistrictBuilder = preload("res://scripts/district_builder.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
@@ -28,6 +29,7 @@ var ammo_label: Label
 var target_label: Label
 var target: StaticBody3D
 var crosshair: Control
+var free_roam_shot := false
 var shot_effects: Array[Dictionary] = []
 var enemy: CharacterBody3D
 var health_label: Label
@@ -64,6 +66,7 @@ func _ready() -> void:
 	player = PlayerScript.new()
 	add_child(player)
 	player.position = Layout.PLAYER_SPAWN
+	player.pistol.shot_committed.connect(on_shot_committed)
 	player.pistol.fired.connect(on_pistol_fired)
 	player.pistol.feedback.connect(show_notice)
 	player.died.connect(on_player_died)
@@ -262,6 +265,8 @@ func _process(delta: float) -> void:
 	death_panel.visible = player.dead or arrested
 	minimap.visible = not player.dead and not arrested and not management_ui.visible and not territory_map.visible and not logistics_ui.visible
 	police_label.text = police.status_text()
+	if not police.active() and economy.phase == EconomyScript.Phase.OPERATIONS and missions.active_id.is_empty() and not car.occupied:
+		police_label.text = "Тренировка у мишени · без розыска · P — погоня" if in_practice_area() else "Выстрел на улице вызовет полицию · P — погоня"
 	police_label.visible = not player.dead and not arrested
 	mission_label.text = "ХОД %d · $%d\n\n1 · Доставка — %s\n2 · Захват — %s\n3 · Защита — %s\n\n%s\n\nУспехов: %d\nL — поставки и охрана\nM — карта · B — бизнес\nN — завершить ход" % [economy.turn, economy.cash, missions.state_text("delivery"), missions.state_text("capture"), missions.state_text("defense"), missions.objective_text(), missions.successful_count()]
 	damage_overlay.color.a = 0.12 if player.hurt_remaining > 0 else 0.0
@@ -276,7 +281,7 @@ func _process(delta: float) -> void:
 	elif pistol.magazine == 0:
 		ammo_label.text += "   ·   R — перезарядить" if pistol.reserve > 0 else "   ·   патронов нет"
 	target_label.text = "Мишень: %d / %d   ·   Попадания: %d   ·   Сбита: %d" % [target.health, target.MAX_HEALTH, target.hits, target.knockdowns]
-	target_label.visible = not car.occupied and missions.active_id.is_empty() and player.global_position.distance_to(target.global_position) < 12
+	target_label.visible = not car.occupied and missions.active_id.is_empty() and in_practice_area()
 	if car.occupied:
 		status_label.text = "ЗА РУЛЁМ  ·  %d км/ч" % car.speed_kmh()
 		help_label.text = "W/S — газ/тормоз · A/D — поворот · Пробел — дрифт\nE — выйти · V — обзор карты · P — погоня"
@@ -724,6 +729,10 @@ func prepare_territory_guard() -> void:
 		enemy.reset_enemy(Transform3D(Basis.IDENTITY, territories.position_of(id) + Vector3(0, 0.1, 0)))
 
 
+func in_practice_area() -> bool:
+	return player.global_position.distance_squared_to(target.global_position) <= PRACTICE_RADIUS * PRACTICE_RADIUS
+
+
 func start_chase() -> bool:
 	if player.dead or arrested or paused or economy.phase != EconomyScript.Phase.OPERATIONS:
 		return false
@@ -735,8 +744,10 @@ func start_chase() -> bool:
 	if police.active():
 		show_notice("Розыск уже идёт — потеряй контакт с патрулём")
 		return false
+	var previous := checkpoint
 	capture_checkpoint()
 	if not police.start_chase():
+		checkpoint = previous
 		show_notice("Нет свободного места для патруля · выедь на улицу")
 		return false
 	show_notice("РОЗЫСК · уезжай или скройся за зданиями на 5 секунд")
@@ -774,10 +785,22 @@ func on_mission_finished(message: String) -> void:
 	show_notice(message)
 
 
+func on_shot_committed() -> void:
+	# Damage can finish a mission synchronously before fired is emitted.
+	free_roam_shot = missions.active_id.is_empty() and economy.phase == EconomyScript.Phase.OPERATIONS
+
+
 func on_pistol_fired(origin: Vector3, endpoint: Vector3, hit_target: bool) -> void:
 	add_shot_effect(origin, endpoint, hit_target)
 	if hit_target:
 		crosshair.hit_remaining = 0.16
+	if not free_roam_shot:
+		return
+	free_roam_shot = false
+	if police.active():
+		police.report_shot(player.global_position)
+	elif not in_practice_area():
+		start_chase()
 
 
 func on_enemy_fired(origin: Vector3, endpoint: Vector3, _hit_player: bool) -> void:
