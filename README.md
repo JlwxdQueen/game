@@ -4,6 +4,23 @@
 
 **Новая сессия Codex: начать с [PROJECT_STATE.md](PROJECT_STATE.md) и [AGENTS.md](AGENTS.md).** Там актуальное состояние, ограничения и карта тематической документации. Концепция — [GAME_DESIGN.md](GAME_DESIGN.md), механики — [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md), план — [ROADMAP.md](ROADMAP.md).
 
+## Репозиторий
+
+GitHub: [JlwxdQueen/game](https://github.com/JlwxdQueen/game). Этот проект уже имеет локальную историю; повторная инициализация Git не нужна.
+
+- `origin`: `git@github.com:JlwxdQueen/game.git` (SSH, доступ проверен).
+- Локальная ветка при подключении: `master`; удалённых веток пока нет. Ветка по умолчанию GitHub не подтверждена — не считать её автоматически `main` или `master`.
+- HTTPS-адрес для просмотра/клонирования: `https://github.com/JlwxdQueen/game.git`. На текущем Mac Git авторизован через SSH; HTTPS-вход отдельно не настроен.
+
+```sh
+git remote -v
+git status --short
+git branch -vv
+git fetch origin
+```
+
+После первичной публикации новую копию можно получить через `git clone git@github.com:JlwxdQueen/game.git`. На 2026-12-16 подключение и чтение репозитория проверены; проект ещё не отправлялся в GitHub. Подключение remote не является загрузкой файлов. Публикация выполняется по отдельной инструкции пользователя; не применять force-push и не заменять удалённую историю.
+
 ## Запуск
 
 Открыть `project.godot` в Godot **4.8** и нажать **F5**. На этом Mac также доступен двойной щелчок по `Запустить.command`. Для отдельной сцены — F6:
