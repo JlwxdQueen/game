@@ -23,7 +23,7 @@ static func skeleton(parent: Node) -> Node3D:
 static func safe_path(path: String) -> bool:
 	return path.begins_with("res://") and path.ends_with(".tscn") and not ".." in path and not path.begins_with("res://.godot/") and not path.begins_with("res://addons/")
 
-static func save(root: Node3D, path: String, preserve_manual: bool = true) -> Dictionary:
+static func restore_manual(root: Node3D, path: String, preserve_manual: bool = true) -> Dictionary:
 	if not safe_path(path): return {"ok":false,"errors":["Output must be a project .tscn outside addons/.godot; no parent traversal"]}
 	if FileAccess.file_exists(path):
 		var existing: Resource = ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE)
@@ -40,13 +40,18 @@ static func save(root: Node3D, path: String, preserve_manual: bool = true) -> Di
 					manual.remove_child(child)
 					root.get_node("Manual").add_child(child)
 		old.free()
+	return {"ok":true,"errors":[]}
+
+static func save(root: Node3D, path: String, preserve_manual: bool = true) -> Dictionary:
+	var checked := restore_manual(root,path,preserve_manual)
+	if not checked.ok: return checked
 	Factory.freeze(root.get_node("Generated"),root)
 	own(root,root)
 	var packed := PackedScene.new()
 	var error := packed.pack(root)
 	if error != OK: return {"ok":false,"errors":["Cannot pack scene: " + str(error)]}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path.get_base_dir()))
-	var temporary := path.trim_suffix(".tscn") + ".toolkit-tmp.tscn"
+	var temporary := path.trim_suffix(".tscn") + ".toolkit-tmp."+str(Time.get_ticks_usec())+".tscn"
 	error = ResourceSaver.save(packed,temporary)
 	if error == OK: error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))
 	return {"ok":error == OK,"output":path,"errors":[] if error == OK else ["Save failed: " + str(error)]}

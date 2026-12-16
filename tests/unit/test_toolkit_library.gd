@@ -19,3 +19,7 @@ func test_invalid_or_duplicate_registration_is_rejected() -> void:
 	entry.path = "res://absent.tscn"
 	assert_false(library.register(entry))
 	assert_false(library.entries.has("missing"))
+	entry.id = "wrong_resource_type"
+	entry.path = "res://resources/buildings/red_corner.tres"
+	assert_false(library.register(entry))
+	assert_false(library.register({"id":"unknown_recipe","category":"street","kind":"recipe","recipe":"absent","size":[1,1,1],"zones":["courtyard"],"collision":false,"materials":[]}))

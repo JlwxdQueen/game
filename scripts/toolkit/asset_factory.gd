@@ -8,13 +8,21 @@ const Materials = preload("res://scripts/city_materials.gd")
 static func building_size(entry: Dictionary, options: Dictionary) -> Vector3:
 	var profile: Resource = load(entry.path)
 	var floors := int(options.get("floors", profile.floors))
-	return Vector3(float(options.get("width",18)),float(options.get("height",floors*2.8)),float(options.get("depth",12)))
+	return Vector3(float(options.get("width",18)),float(options.get("height",floors*2.8 if options.has("floors") else profile.height)),float(options.get("depth",12)))
 
 static func check(entry: Dictionary, options: Dictionary) -> Array:
 	var errors: Array = []
-	if entry.kind == "profile":
-		var size := building_size(entry,options)
-		if size.x < 6 or size.x > 60 or size.z < 6 or size.z > 60 or size.y < 3 or size.y > 30 or int(options.get("floors",3)) < 1 or int(options.get("floors",3)) > 6:
+	for key in ["width","height","depth","floors","window_spacing","window_width","cornice","roof_layout","escape_offset","count","seed"]:
+		if options.has(key) and (not (options[key] is int or options[key] is float) or not is_finite(float(options[key]))): errors.append("Numeric option required: " + key)
+	for key in ["brick_tint","paint","color","shop_color"]:
+		if options.has(key) and (not options[key] is String or not Color.html_is_valid(options[key])): errors.append("Invalid HTML color: " + key)
+	for key in ["escape","roof","air_conditioners","shutter"]:
+		if options.has(key) and not options[key] is bool: errors.append("Boolean option required: " + key)
+	if options.has("count") and (int(options.count) < 0 or int(options.count) > 500): errors.append("count must be 0..500")
+	if not errors.is_empty(): return errors
+	if entry.kind == "profile" or entry.get("recipe","") == "warehouse":
+		var size := building_size(entry,options) if entry.kind == "profile" else Vector3(float(options.get("width",18)),float(options.get("height",6)),float(options.get("depth",16)))
+		if size.x < 6 or size.x > 60 or size.z < 6 or size.z > 60 or size.y < 2.8 or size.y > 30 or int(options.get("floors",3)) < 1 or int(options.get("floors",3)) > 6:
 			errors.append("Building dimensions/floors outside supported bounds")
 		if float(options.get("window_spacing",3.8)) < 2 or float(options.get("window_width",1.5)) < .4 or float(options.get("window_width",1.5)) > 2.5:
 			errors.append("Invalid window spacing/width")
@@ -40,7 +48,8 @@ static func create(parent: Node3D, entry: Dictionary, options: Dictionary = {}) 
 		if options.has("brick_tint"): profile.brick_tint = Color(options.brick_tint)
 		var size := building_size(entry,options)
 		profile.height = size.y
-		var builder := Builder.new()
+		var builder := preload("res://scripts/toolkit/profile_builder.gd").new()
+		builder.include_tank = bool(options.get("roof",true))
 		builder.world = host
 		var building: Node3D = builder.building("CourtyardApartment",Vector2.ZERO,size,profile.brick_tint,profile)
 		var architecture := Architecture.new()
@@ -56,6 +65,7 @@ static func create(parent: Node3D, entry: Dictionary, options: Dictionary = {}) 
 			shop.scale.x = minf(1.0,(size.z-1)/9.8)
 		if not options.get("air_conditioners",true):
 			for child in building.find_children("*","Node3D",true,false):
+				if not is_instance_valid(child): continue
 				if str(child.name).begins_with("AirConditioner") or child.scene_file_path.ends_with("roof_hvac.tscn") and child.position.y < size.y/2:
 					child.free()
 		host.set_meta("body_size",size)

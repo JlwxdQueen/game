@@ -1,0 +1,56 @@
+{
+  "baseline_checkpoint": "67ea689",
+  "full_test": {
+    "command": "./test",
+    "passed": true,
+    "at": "2026-12-16T21:07:47.554957",
+    "stages": 12,
+    "gut_tests": 54,
+    "gut_failures": 0,
+    "legacy_regression_scripts": 9,
+    "python_cli_and_runner_tests": 20
+  },
+  "additional_commands": [
+    "./test --suite toolkit",
+    "./dev assets vehicles",
+    "./dev roads res://resources/toolkit/examples/roads.json",
+    "./dev asset res://resources/toolkit/examples/building.json res://.toolkit-cache/building.tscn",
+    "./dev scatter res://resources/toolkit/examples/scatter.json",
+    "./dev traffic res://resources/toolkit/examples/roads.json",
+    "./dev validate res://resources/toolkit/examples/residential.json",
+    "./dev build res://resources/toolkit/examples/residential.json res://scenes/generated/toolkit_block.tscn",
+    "./dev validate-scene res://scenes/generated/toolkit_block.tscn",
+    "./dev capture res://scenes/generated/toolkit_block.tscn res://.toolkit-cache/toolkit_block.png"
+  ],
+  "exported_scene": {
+    "path": "scenes/generated/toolkit_block.tscn",
+    "nodes": 425,
+    "meshes": 83,
+    "multimesh_instances": 276,
+    "materials": 76,
+    "colliders": 9,
+    "placements": 12,
+    "validation_errors": 0,
+    "validation_warnings": 0
+  },
+  "checks": [
+    "EditorPlugin import",
+    "Native export/reload without duplicate geometry",
+    "UndoRedo operations used by editor",
+    "Manual persistence and promoted object exclusion",
+    "Failed CLI build does not alter existing scene",
+    "All six district profile references",
+    "Deterministic seed",
+    "Road union without coplanar overlap",
+    "Collision and visual float detection",
+    "Existing visual contract and game regressions"
+  ],
+  "limits": [
+    "No automated mouse interaction test of editor dock",
+    "Orthogonal roads and flat placement planes; no curves or wall painting",
+    "Conservative placement envelopes; no exact arbitrary polygon intersection",
+    "Traffic graph adapter does not replace existing gameplay DistrictLayout",
+    "No new district-specific art; vegetation catalog is empty",
+    "Batching metrics are scene structure counts, not measured FPS"
+  ]
+}

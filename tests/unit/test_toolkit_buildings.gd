@@ -24,3 +24,14 @@ func test_invalid_parameters_are_rejected_before_allocation() -> void:
 	assert_gt(Factory.check(library.entries.red_corner,{"floors":99}).size(),0)
 	assert_gt(Factory.check(library.entries.red_corner,{"width":-2}).size(),0)
 	assert_gt(Factory.check(library.entries.red_corner,{"window_spacing":0}).size(),0)
+
+func test_disabling_optional_modules_does_not_mutate_shared_profile() -> void:
+	var library := Library.new()
+	library.scan()
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var building := Factory.create(root,library.entries.red_corner,{"width":18,"depth":12,"floors":3,"air_conditioners":false,"roof":false,"escape":false})
+	assert_eq(building.find_children("TankLeg*","Node3D",true,false).size(),0)
+	assert_eq(building.find_children("AirConditioner*","Node3D",true,false).size(),0)
+	assert_eq(building.find_children("*","MultiMeshInstance3D",true,false).size(),0)
+	assert_eq(Factory.check(library.entries.red_corner,{"floors":"three"}).size(),1)

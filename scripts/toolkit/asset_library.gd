@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Profile = preload("res://scripts/building_profile.gd")
 const CATEGORIES = ["buildings", "architecture", "roads", "vehicles", "street", "industrial", "port", "vegetation", "signage", "decals", "materials"]
 var entries: Dictionary = {}
 var errors: Array[String] = []
@@ -38,8 +39,19 @@ func register(entry: Variant, source: String = "API") -> bool:
 	if not entry.get("zones", null) is Array or not entry.get("collision", null) is bool or not entry.get("materials", null) is Array:
 		errors.append(id + ": zones, collision and materials metadata required")
 		return false
-	if entry.has("path") and not ResourceLoader.exists(entry.path):
+	if entry.kind in ["scene","profile"] and (not entry.get("path",null) is String or not entry.path.begins_with("res://")):
+		errors.append(id + ": scene/profile requires project resource path")
+		return false
+	if entry.has("path") and (not entry.path is String or not ResourceLoader.exists(entry.path)):
 		errors.append(id + ": missing resource " + str(entry.path))
+		return false
+	if entry.kind in ["scene","profile"]:
+		var resource: Resource = load(entry.path)
+		if (entry.kind == "scene" and not resource is PackedScene) or (entry.kind == "profile" and not resource is Profile):
+			errors.append(id + ": resource type does not match asset kind")
+			return false
+	if entry.kind == "recipe" and not entry.get("recipe","") in ["trash_cluster","bench","food_cart","papers","crate","container","shopfront","warehouse"]:
+		errors.append(id + ": unknown recipe; register a PackedScene for a new model")
 		return false
 	entries[id] = entry.duplicate(true)
 	return true

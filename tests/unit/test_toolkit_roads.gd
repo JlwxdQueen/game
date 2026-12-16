@@ -22,3 +22,24 @@ func test_geometry_does_not_cover_crossing_with_sidewalk() -> void:
 	for node in root.get_children():
 		if str(node.name).begins_with("Sidewalk"):
 			assert_gt(maxf(absf(node.position.x),absf(node.position.z)),7.0)
+
+func test_junction_union_has_no_coplanar_overlaps_and_templates_work() -> void:
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var plan := Roads.plan([{"id":"v","template":"street_2lane","points":[[0,-20],[0,20]]},{"id":"h","points":[[-20,0],[20,0]]}])
+	Roads.build(root,plan)
+	var areas: Array[Rect2] = []
+	for node in root.get_children():
+		if node.has_meta("road_id"):
+			var size: Vector3 = node.get_child(0).mesh.size
+			var area := Rect2(Vector2(node.position.x-size.x/2,node.position.z-size.z/2),Vector2(size.x,size.z))
+			for other in areas: assert_false(other.intersection(area).has_area())
+			areas.append(area)
+	assert_eq(plan.segments[0].lanes,2)
+func test_optional_furniture_reuses_existing_intersection_models() -> void:
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var plan := Roads.plan([{"id":"v","furniture":true,"points":[[0,-20],[0,20]]},{"id":"h","points":[[-20,0],[20,0]]}])
+	Roads.build(root,plan)
+	assert_not_null(root.get_node_or_null("IntersectionFurniture"))
+	assert_gt(root.find_children("*","StaticBody3D",true,false).size(),0)

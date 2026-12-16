@@ -1,9 +1,12 @@
 @tool
 extends EditorPlugin
+const Edits = preload("res://scripts/toolkit/edit_operations.gd")
 const Library = preload("res://scripts/toolkit/asset_library.gd")
 const Placement = preload("res://scripts/toolkit/placement.gd")
 var dock: VBoxContainer
 var assets: ItemList
+var transforms: LineEdit
+var stamp_index := 0
 var options: LineEdit
 var height: SpinBox
 var brush: CheckBox
@@ -35,6 +38,10 @@ func _enter_tree() -> void:
 	options.text = "{}"
 	options.tooltip_text = 'Asset options JSON, e.g. {"floors":3,"paint":"714a45"}'
 	dock.add_child(options)
+	transforms = LineEdit.new()
+	transforms.text = '{"seed":2003,"spacing":3,"rotation_min":0,"rotation_max":0,"scale_min":1,"scale_max":1}'
+	transforms.tooltip_text = "Placement / brush settings JSON"
+	dock.add_child(transforms)
 	paint = CheckBox.new()
 	paint.text = "Paint asset (left click in 3D)"
 	dock.add_child(paint)
@@ -68,41 +75,55 @@ func _exit_tree() -> void:
 	dock.queue_free()
 
 func invoke(args: Array) -> Dictionary:
+	# Reuse the fail-closed CLI wrapper, including its 120s process timeout.
+	# Python is already a dependency of ./test and ./dev in this project.
 	var output: Array = []
-	var command := PackedStringArray(["--headless","--path",ProjectSettings.globalize_path("res://"),"--script","res://scripts/toolkit/cli.gd","--"])
+	var command := PackedStringArray([ProjectSettings.globalize_path("res://tools/dev.py")])
 	command.append_array(PackedStringArray(args))
-	var code := OS.execute(OS.get_executable_path(),command,output,true)
+	var code := OS.execute("python3",command,output,true)
 	var joined := "\n".join(output)
-	if code != 0 or "SCRIPT ERROR:" in joined or "ERROR:" in joined:
-		return {"ok":false,"errors":[joined]}
-	for line in joined.split("\n"):
-		if line.begins_with("TOOLKIT_RESULT "):
-			var report = JSON.parse_string(line.trim_prefix("TOOLKIT_RESULT "))
-			if report is Dictionary: return report
-	return {"ok":false,"errors":["Toolkit did not return a completion report"]}
+	var report = JSON.parse_string(joined)
+	if report is Dictionary and report.has("ok") and (code == 0) == bool(report.ok): return report
+	return {"ok":false,"errors":["Toolkit wrapper failed: "+joined]}
 
 func show_result(result: Dictionary) -> void:
 	status.text = JSON.stringify(result)
 
 func preview() -> void:
-	var result := invoke(["build",config.text,"res://.toolkit-cache/preview.tscn"])
+	if not FileAccess.file_exists(config.text):
+		status.text = "Config file not found"
+		return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(config.text))
+	if not data is Dictionary:
+		status.text = "Invalid JSON object"
+		return
+	var level := get_editor_interface().get_edited_scene_root()
+	if level != null and level.get_meta("toolkit_scene",0) == 1:
+		data["manual"] = Edits.manual_records(level)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.toolkit-cache"))
+	var file := FileAccess.open("res://.toolkit-cache/editor-config.json",FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+	file.close()
+	# Preview is a disposable candidate; live Manual remains in the edited scene.
+	var candidate := "res://.toolkit-cache/candidate.tscn"
+	if FileAccess.file_exists(candidate): DirAccess.remove_absolute(ProjectSettings.globalize_path(candidate))
+	var result := invoke(["build","res://.toolkit-cache/editor-config.json",candidate])
 	if not result.get("ok",false):
 		show_result(result)
 		return
-	var scene: PackedScene = ResourceLoader.load("res://.toolkit-cache/preview.tscn","",ResourceLoader.CACHE_MODE_IGNORE)
-	var level := get_editor_interface().get_edited_scene_root()
+	var scene: PackedScene = ResourceLoader.load(candidate,"",ResourceLoader.CACHE_MODE_IGNORE)
 	if level == null or level.get_meta("toolkit_scene",0) != 1:
-		get_editor_interface().get_resource_filesystem().scan()
-		get_editor_interface().open_scene_from_path("res://.toolkit-cache/preview.tscn")
+		get_editor_interface().open_scene_from_path(candidate)
 		show_result(result)
 		return
 	var temporary := scene.instantiate()
 	var replacement := temporary.get_node("Generated")
+	Edits.release_external_owners(replacement,replacement)
 	temporary.remove_child(replacement)
 	var old := level.get_node("Generated")
 	var undo := get_undo_redo()
 	undo.create_action("Toolkit regenerate Generated")
-	undo.add_do_method(self,"swap_generated",level,old,replacement,temporary.get_meta("toolkit_config",{}))
+	undo.add_do_method(self,"swap_generated",level,old,replacement,data)
 	undo.add_undo_method(self,"swap_generated",level,replacement,old,level.get_meta("toolkit_config",{}))
 	undo.add_do_reference(replacement)
 	undo.add_undo_reference(old)
@@ -111,15 +132,10 @@ func preview() -> void:
 	show_result(result)
 
 func swap_generated(level: Node, old: Node, replacement: Node, data: Dictionary) -> void:
-	level.remove_child(old)
-	level.add_child(replacement)
-	replacement.name = "Generated"
-	level.set_meta("toolkit_config",data)
-	own(replacement,level)
+	Edits.swap_generated(level,old,replacement,data)
 
 func own(node: Node, level: Node) -> void:
-	node.owner = level
-	for child in node.get_children(): own(child,level)
+	Edits.own(node,level)
 
 func validate_level() -> void:
 	var level := get_editor_interface().get_edited_scene_root()
@@ -166,11 +182,18 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 	var origin := camera.project_ray_origin(event.position)
 	var direction := camera.project_ray_normal(event.position)
 	var hit = Plane(Vector3.UP,height.value).intersects_ray(origin,direction)
+	var query := PhysicsRayQueryParameters3D.create(origin,origin+direction*1000)
+	var surface := camera.get_world_3d().direct_space_state.intersect_ray(query)
+	if not surface.is_empty() and surface.normal.y > .9: hit = surface.position
 	if hit == null: return AFTER_GUI_INPUT_STOP
 	var point: Vector3 = hit
 	# Grid snap avoids submillimetre drift; explicit plane is deterministic in editor.
 	point = point.snapped(Vector3(.25,.01,.25))
-	if drag and point.distance_to(last_point) < 3: return AFTER_GUI_INPUT_STOP
+	var placement_options = JSON.parse_string(transforms.text)
+	if not placement_options is Dictionary:
+		status.text = "Placement settings must be a JSON object"
+		return AFTER_GUI_INPUT_STOP
+	if drag and point.distance_to(last_point) < maxf(.25,float(placement_options.get("spacing",3))): return AFTER_GUI_INPUT_STOP
 	var id: String = assets.get_item_metadata(assets.get_selected_items()[0])
 	var settings = JSON.parse_string(options.text)
 	if not settings is Dictionary:
@@ -179,7 +202,14 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 	var entry: Dictionary = library.entries[id]
 	var data: Dictionary = level.get_meta("toolkit_config",{})
 	var network := preload("res://scripts/toolkit/road_builder.gd").plan(data.get("roads",[]))
-	var item := {"asset":id,"at":[point.x,point.y,point.z],"options":settings}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(placement_options.get("seed",2003))+stamp_index
+	var angle := rng.randf_range(float(placement_options.get("rotation_min",0)),float(placement_options.get("rotation_max",0)))
+	var size := rng.randf_range(float(placement_options.get("scale_min",1)),float(placement_options.get("scale_max",1)))
+	if size <= 0 or size > 2:
+		status.text = "Scale must be >0 and <=2"
+		return AFTER_GUI_INPUT_STOP
+	var item := {"asset":id,"at":[point.x,point.y,point.z],"rotation":angle,"scale":size,"options":settings}
 	var occupied: Array = []
 	for layer in [level.get_node("Generated"),level.get_node("Manual")]:
 		for other in layer.get_children():
@@ -201,6 +231,9 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 	var node := cached_asset(id,settings)
 	if node == null: return AFTER_GUI_INPUT_STOP
 	node.position = point
+	node.rotation.y = deg_to_rad(angle)
+	node.scale = Vector3.ONE*size
+	stamp_index += 1
 	node.set_meta("placement",item)
 	var manual := level.get_node("Manual")
 	var undo := get_undo_redo()
@@ -214,8 +247,7 @@ func _forward_3d_gui_input(camera: Camera3D, event: InputEvent) -> int:
 	return AFTER_GUI_INPUT_STOP
 
 func attach(parent: Node, node: Node, level: Node) -> void:
-	parent.add_child(node)
-	own(node,level)
+	Edits.attach(parent,node,level)
 
 func selected_item(layer_name: String) -> Node:
 	var level := get_editor_interface().get_edited_scene_root()
@@ -254,6 +286,7 @@ func promote() -> void:
 	undo.commit_action()
 
 func move(node: Node, source: Node, target: Node, level: Node) -> void:
-	source.remove_child(node)
-	target.add_child(node)
-	own(node,level)
+	Edits.move(node,source,target,level)
+
+func _handles(object: Object) -> bool:
+	return object is Node3D

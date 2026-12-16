@@ -11,6 +11,7 @@ ERROR = re.compile(r'^\s*(?:SCRIPT ERROR|ERROR|FAIL):|\[Failed\]|\[ERROR\]|Nothi
 ALL = ['pistol','combat','missions','economy','territories','logistics','police','district','demo_block']
 # Dependencies are deliberately conservative. Unknown source paths fall back to all.
 GROUPS = {
+ 'toolkit':([],['test_toolkit_library','test_toolkit_roads','test_toolkit_buildings','test_toolkit_placement','test_toolkit_traffic','test_toolkit_district','test_toolkit_editing','test_toolkit_validation','test_toolkit_pipeline']),
  'input':(['pistol','combat','missions'],['test_input_bindings','test_reload']),
  'pistol':(['pistol','combat','missions','logistics','district'],['test_reload']),
  'combat':(['combat','missions','logistics','district'],['test_reload']),
@@ -44,7 +45,8 @@ def groups_for(paths):
             except ValueError: return {'all'}
         value=str(value).removeprefix('./')
         stem=Path(value).stem
-        if value in EXACT: groups.update(EXACT[value])
+        if value.startswith(('scripts/toolkit/','addons/world_toolkit/','resources/toolkit/','scenes/generated/')) or stem.startswith('test_toolkit_') or value in {'dev','tools/dev.py'}: groups.add('toolkit')
+        elif value in EXACT: groups.update(EXACT[value])
         elif value.startswith(('assets/','resources/','scripts/presentation/','scripts/shaders/')) or stem in VISUAL: groups.add('visual')
         elif value.startswith('scenes/'): groups.add('scenes')
         elif value.startswith('tests/unit/'): groups.add('unit')
@@ -71,7 +73,7 @@ def gut_files(selected,groups,testroot=None):
     missing=set(selected)-{p.stem for p in files}
     if missing:raise RuntimeError(f'Missing selected tests: {sorted(missing)}')
     # New/nested unit files run automatically; duplicate basenames run both files.
-    return [p for p in files if p.stem in selected or ('unit' in groups and (testroot/'unit') in p.parents)]
+    return [p for p in files if p.stem in selected or ('unit' in groups and (testroot/'unit') in p.parents) or ('toolkit' in groups and p.stem.startswith('test_toolkit_'))]
 def godot_path():
     candidates=[os.environ.get('GODOT_BIN'),shutil.which('godot'),shutil.which('godot4'),'/Applications/Godot.app/Contents/MacOS/Godot']
     for p in candidates:
@@ -130,7 +132,7 @@ def run(groups,timeout=60,skip_import=False):
     for suite in legacy:
         records.append(execute(suite,base+['--script',f'res://tests/{suite}_smoke.gd'],timeout,marker='CHECKS COMPLETE; failures=0'))
     # Test the test runner itself: zero-exit engine errors and empty reports must fail closed.
-    records.append(execute('runner', [sys.executable,'-m','unittest','discover','-s','tools','-p','test_run_tests.py'],timeout))
+    records.append(execute('runner', [sys.executable,'-m','unittest','discover','-s','tools','-p','test_*.py'],timeout))
     return finish(records,groups)
 def finish(records,groups):
     passed=all(r['passed'] for r in records)
@@ -148,8 +150,8 @@ def source_state():
     files=[]
     for folder in ['scripts','scenes','resources','assets','tests','tools','addons']:
         for p in (ROOT/folder).rglob('*'):
-            if p.is_file() and p.suffix in {'.gd','.gdshader','.tscn','.tres','.png','.py','.json'} and '__pycache__' not in p.parts:files.append(p)
-    files += [ROOT/'project.godot',ROOT/'.gutconfig.json']
+            if p.is_file() and p.suffix in {'.gd','.gdshader','.tscn','.tres','.png','.py','.json','.cfg'} and '__pycache__' not in p.parts:files.append(p)
+    files += [ROOT/'project.godot',ROOT/'.gutconfig.json',ROOT/'dev',ROOT/'test']
     return {p.relative_to(ROOT).as_posix():(p.stat().st_mtime_ns,p.stat().st_size) for p in files}
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

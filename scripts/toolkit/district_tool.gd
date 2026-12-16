@@ -17,20 +17,38 @@ static func schema(data: Variant) -> Array:
 			errors.append({"message":key+" must be an array of objects"})
 	if data.has("zones") and not data.zones is Dictionary: errors.append({"message":"zones must be an object"})
 	if data.has("bounds") and (not numbers(data.bounds,4) or data.bounds[2] <= 0 or data.bounds[3] <= 0): errors.append({"message":"bounds must be [x,z,width,depth] with positive size"})
+	if data.has("seed") and not (data.seed is float or data.seed is int): errors.append({"message":"seed must be numeric"})
+	if data.has("budgets") and (not data.budgets is Dictionary or not data.budgets.values().all(func(v): return (v is float or v is int) and v > 0)): errors.append({"message":"budgets must contain positive numbers"})
 	if not errors.is_empty(): return errors
 	for road in data.get("roads",[]):
 		if not road.get("points",null) is Array or not road.points.all(func(v): return numbers(v,2)):
 			errors.append({"id":road.get("id",""),"message":"Road points must be numeric [x,z]"})
+		for key in ["width","lanes","sidewalk"]:
+			if road.has(key) and not (road[key] is int or road[key] is float): errors.append({"id":road.get("id",""),"message":"Road parameter must be numeric: "+key})
 	for id in data.get("zones",{}):
 		var zone = data.zones[id]
 		if not zone is Dictionary or not numbers(zone.get("rect",null),4) or zone.rect[2] <= 0 or zone.rect[3] <= 0 or not zone.get("kind",null) is String:
 			errors.append({"id":id,"message":"Zone requires kind and positive numeric rect"})
+		elif zone.has("y") and not (zone.y is float or zone.y is int): errors.append({"id":id,"message":"Zone y must be numeric"})
 	for item in data.get("placements",[])+data.get("lots",[])+data.get("manual",[]):
 		if not numbers(item.get("at",null),3) or not item.get("options",{}) is Dictionary:
 			errors.append({"id":item.get("id",""),"message":"Placement requires numeric [x,y,z] and options object"})
+		for key in ["rotation","scale"]:
+			if item.has(key) and (not (item[key] is float or item[key] is int) or not is_finite(float(item[key])) or (key == "scale" and (item[key] <= 0 or item[key] > 2))): errors.append({"id":item.get("id",""),"message":"Invalid placement "+key})
+	for rule in data.get("scatter",[]):
+		if not rule.get("assets",[]) is Array or not rule.get("anchors",[]) is Array or not rule.get("anchors",[]).all(func(v): return numbers(v,2)):
+			errors.append({"id":rule.get("id",""),"message":"Scatter assets/anchors must be arrays; anchors numeric [x,z]"})
+		for key in ["count","density","radius","rotation_min","rotation_max","scale_min","scale_max"]:
+			if rule.has(key) and (not (rule[key] is float or rule[key] is int) or not is_finite(float(rule[key]))): errors.append({"id":rule.get("id",""),"message":"Scatter parameter must be numeric: "+key})
 	for item in data.get("protected",[]):
 		if not numbers(item.get("rect",null),4): errors.append({"id":item.get("id",""),"message":"Protected route requires rect"})
 	if not data.get("traffic",{}) is Dictionary: errors.append({"message":"traffic must be an object"})
+	else:
+		for key in ["parking","routes"]:
+			if not data.get("traffic",{}).get(key,[]) is Array or not data.get("traffic",{}).get(key,[]).all(func(v): return v is Dictionary): errors.append({"message":"traffic."+key+" must be an array of objects"})
+		if not errors.is_empty(): return errors
+		for space in data.get("traffic",{}).get("parking",[]):
+			if space is Dictionary and not numbers(space.get("at",null),3): errors.append({"id":space.get("id",""),"message":"Parking requires numeric at [x,y,z]"})
 	return errors
 
 static func plan(data: Variant) -> Dictionary:
@@ -44,7 +62,13 @@ static func plan(data: Variant) -> Dictionary:
 		var path := "res://resources/toolkit/districts/"+str(data.profile)+".json"
 		if not FileAccess.file_exists(path) or ".." in str(data.profile):
 			return {"ok":false,"errors":[{"message":"Unknown district profile"}]}
-		profile = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not parsed is Dictionary or not parsed.get("buildings",null) is Array or not parsed.get("props",null) is Array:
+			return {"ok":false,"errors":[{"message":"Invalid district profile: expected buildings/props arrays"}]}
+		for id in parsed.buildings+parsed.props:
+			if not id is String or not library.entries.has(id): return {"ok":false,"errors":[{"message":"Unknown asset in district profile: "+str(id)}]}
+		if not (parsed.get("density",.03) is float or parsed.get("density",.03) is int): return {"ok":false,"errors":[{"message":"Profile density must be numeric"}]}
+		profile = parsed
 	var network := Roads.plan(data.get("roads",[]))
 	errors.append_array(network.errors)
 	var traffic := Traffic.plan(network,data.get("traffic",{}))
@@ -88,13 +112,21 @@ static func plan(data: Variant) -> Dictionary:
 			continue
 		var parameter_errors := Factory.check(entry,item.get("options",{}))
 		for message in parameter_errors: errors.append({"id":id,"at":item.at,"message":message})
+		if not parameter_errors.is_empty(): continue
 		var message := Placement.allowed(item,entry,data.zones[item.zone],network,occupied,data.get("protected",[]))
 		if not message.is_empty(): errors.append({"id":id,"at":item.at,"message":message})
 		occupied.append(Placement.footprint(item,entry))
 		if not data.get("manual",[]).has(item): kept.append(item)
-	var scatter := Placement.scatter(data.get("scatter",[]),data.get("zones",{}),library.entries,network,occupied,data.get("protected",[]),int(data.get("seed",2003)))
+	var scatter_rules: Array = data.get("scatter",[]).duplicate(true)
+	if not data.has("scatter"):
+		for zone_id in data.get("zones",{}):
+			var zone: Dictionary = data.zones[zone_id]
+			var choices: Array = profile.get("props",[]).filter(func(id): return library.entries.has(id) and zone.kind in library.entries[id].zones)
+			if not choices.is_empty(): scatter_rules.append({"id":"profile_"+str(zone_id),"zone":zone_id,"assets":choices,"density":profile.get("density",.03)})
+	var scatter := Placement.scatter(scatter_rules,data.get("zones",{}),library.entries,network,occupied,data.get("protected",[]),int(data.get("seed",2003)))
 	errors.append_array(scatter.errors)
 	for item in scatter.placements:
+		if ids.has(item.id): errors.append({"id":item.id,"message":"Scatter id collides with authored placement"})
 		if not excluded.has(item.id): kept.append(item)
 	var max_objects := int(data.get("budgets",{}).get("placements",600))
 	if kept.size() > max_objects: errors.append({"message":"Placement budget exceeded","count":kept.size(),"limit":max_objects})
@@ -122,10 +154,12 @@ static func build(parent: Node, data: Dictionary, description: Dictionary) -> No
 		var camera := Camera3D.new()
 		camera.name = "PreviewCamera"
 		scene.add_child(camera)
-		camera.position = Vector3(0,26,18)
+		var focus: Array = data.get("preview_focus",[0,0,0])
+		var target := Vector3(focus[0],focus[1],focus[2])
+		camera.position = target+Vector3(0,26,18)
 		camera.fov = 49
 		camera.far = 250
-		camera.look_at(Vector3.ZERO)
+		camera.look_at(target)
 		camera.current = true
 	return scene
 

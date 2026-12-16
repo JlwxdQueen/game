@@ -19,6 +19,7 @@ static func inspect(root: Node3D) -> Dictionary:
 	var meshes := 0
 	var multimeshes := 0
 	var shapes := 0
+	var network := Roads.plan(config.get("roads",[]))
 	var cursor := 0
 	while cursor < nodes.size():
 		var node: Node = nodes[cursor]
@@ -46,6 +47,19 @@ static func inspect(root: Node3D) -> Dictionary:
 				errors.append(issue(node,"Missing or disabled collision shape"))
 			elif node.shape is BoxShape3D and (node.shape.size.x <= 0 or node.shape.size.y <= 0 or node.shape.size.z <= 0):
 				errors.append(issue(node,"Collision box has non-positive size"))
+		if node is CollisionShape3D and node.shape is BoxShape3D and node.get_parent().name != "Ground":
+			var bounds: AABB = node.global_transform * AABB(-node.shape.size/2,node.shape.size)
+			var area := Rect2(bounds.position.x,bounds.position.z,bounds.size.x,bounds.size.z)
+			var ancestor: Node = node
+			while ancestor != root and not ancestor.has_meta("placement"): ancestor = ancestor.get_parent()
+			var item: Dictionary = ancestor.get_meta("placement",{})
+			var zone: Dictionary = config.get("zones",{}).get(item.get("zone",""),{})
+			if bounds.position.y < 1 and not zone.get("allow_road",false):
+				for segment in network.segments:
+					if Roads.rect(segment).intersects(area): errors.append(issue(node,"Actual collider blocks carriageway: "+str(segment.id)))
+			if bounds.position.y < 1:
+				for route in config.get("protected",[]):
+					if Placement.zone_rect(route).intersects(area): errors.append(issue(node,"Actual collider blocks protected route: "+str(route.get("id",""))))
 		if node is StaticBody3D and node.find_children("*","CollisionShape3D",true,false).is_empty():
 			errors.append(issue(node,"Static body without collision shape"))
 	for pair in [["nodes",nodes.size(),int(budgets.get("nodes",18000))],["materials",materials.size(),int(budgets.get("materials",120))],["meshes",meshes,int(budgets.get("meshes",12000))]]:
@@ -61,6 +75,15 @@ static func inspect(root: Node3D) -> Dictionary:
 				item.scale = node.scale.x
 				if not is_equal_approx(node.scale.x,node.scale.z) or not is_equal_approx(node.scale.x,node.scale.y): errors.append(issue(node,"Nonuniform scale is unsupported by placement envelope validation"))
 				placements.append(item)
+				var minimum_y := INF
+				for visual in node.find_children("*","MeshInstance3D",true,false):
+					if visual.mesh == null or visual.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF: continue
+					var visual_bounds: AABB = visual.global_transform*visual.get_aabb()
+					minimum_y = minf(minimum_y,visual_bounds.position.y)
+				var surface: float = config.get("zones",{}).get(item.get("zone",""),{}).get("y",0)
+				var kind: String = config.get("zones",{}).get(item.get("zone",""),{}).get("kind","")
+				if minimum_y != INF and not kind in ["roof","facade"] and minimum_y-surface > .25:
+					errors.append(issue(node,"Visible geometry floats above placement surface"))
 			elif layer.name == "Manual":
 				warnings.append(issue(node,"Unregistered manual object: geometry/collision checked; placement envelope needs metadata"))
 	if not config.is_empty():

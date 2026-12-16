@@ -60,3 +60,15 @@ class RunnerTests(unittest.TestCase):
             a=root/'unit'/'test_same.gd';a.touch()
             b=root/'integration'/'test_same.gd';b.touch()
             self.assertEqual(set(gut_files(['test_same'],{'economy'},root)),{a,b})
+
+    def test_toolkit_selection_includes_pipeline_and_scene_smoke(self):
+        legacy,gut=select(groups_for(['scripts/toolkit/district_tool.gd']))
+        self.assertEqual(legacy,[])
+        self.assertIn('test_toolkit_pipeline',gut)
+        self.assertIn('test_scene_loading',gut)
+
+    def test_watch_includes_tool_entrypoints_and_editor_plugin_config(self):
+        from run_tests import source_state
+        state=source_state()
+        for path in ('dev','test','addons/world_toolkit/plugin.cfg'):
+            self.assertIn(path,state)

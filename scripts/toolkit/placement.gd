@@ -25,6 +25,11 @@ static func allowed(item: Dictionary, entry: Dictionary, zone: Dictionary, netwo
 	if not zone.get("allow_road",false):
 		for segment: Dictionary in network.segments:
 			if Roads.rect(segment).intersects(area): return "Blocked carriageway"
+	if float(item.at[1]) < 1 and not zone.get("allow_walk_block",false):
+		for segment: Dictionary in network.segments:
+			if entry.category == "buildings" and Roads.rect(segment,float(segment.sidewalk)).intersects(area): return "Building blocks sidewalk"
+			for walkway in Roads.walking_strips(segment):
+				if walkway.intersects(area): return "Blocked automatic walking strip"
 	for block: Dictionary in protected:
 		if zone_rect(block).intersects(area): return "Blocked protected gameplay/walking route: " + str(block.get("id",""))
 	for other: Rect2 in occupied:
@@ -52,6 +57,9 @@ static func scatter(rules: Array, zones: Dictionary, assets: Dictionary, network
 			continue
 		var region := zone_rect(zone)
 		var count := int(rule.get("count",floori(region.get_area()*float(rule.get("density",.03)))))
+		if float(rule.get("scale_min",.95)) <= 0 or float(rule.get("scale_max",1.05)) > 2 or float(rule.get("scale_min",.95)) > float(rule.get("scale_max",1.05)):
+			errors.append({"id":id,"message":"Invalid scatter scale range"})
+			continue
 		if count < 0 or count > 1000:
 			errors.append({"id":id,"message":"Scatter count must be 0..1000"})
 			continue

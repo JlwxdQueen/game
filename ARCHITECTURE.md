@@ -76,3 +76,7 @@ Git-инициализация и коммиты пропущены по про�
 Критической необходимости переписать проект целиком не обнаружено. Связность остаётся, но её границы и страховочные проверки теперь явные.
 
 Запуск, выбор тестов и лаборатории — [TESTING.md](TESTING.md).
+
+## Development Toolkit
+
+Изолированный контентный pipeline: `resources/toolkit/*.json` → `scripts/toolkit` → native `scenes/generated/*.tscn`. `addons/world_toolkit` — тонкая панель редактора, вызывающая тот же backend в отдельном headless Godot. `Generated` заменяемый; `Manual` сохраняется и поддерживает UndoRedo. Игровые контроллеры и исходный DistrictLayout не менялись. Подробные API, форматы и ограничения: [DEVELOPMENT_TOOLKIT.md](docs/DEVELOPMENT_TOOLKIT.md). Выбор тестов: `./test --suite toolkit`.
