@@ -1,0 +1,13 @@
+{
+  "id": "port",
+  "buildings": [
+    "warehouse"
+  ],
+  "props": [
+    "crate",
+    "container"
+  ],
+  "road_template": "street_2lane",
+  "density": 0.03,
+  "notes": "Existing approved assets"
+}

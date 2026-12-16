@@ -1,0 +1,15 @@
+{
+  "id": "commercial",
+  "buildings": [
+    "cream_retail",
+    "corner_deli",
+    "converted_loft"
+  ],
+  "props": [
+    "food_cart",
+    "bench"
+  ],
+  "road_template": "street_2lane",
+  "density": 0.03,
+  "notes": "Existing approved assets"
+}

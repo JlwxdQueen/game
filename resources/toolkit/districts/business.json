@@ -1,0 +1,14 @@
+{
+  "id": "business",
+  "buildings": [
+    "tall_tenement",
+    "cream_retail",
+    "converted_loft"
+  ],
+  "props": [
+    "bench"
+  ],
+  "road_template": "street_2lane",
+  "density": 0.03,
+  "notes": "Existing approved assets; district-specific new art is not provided."
+}

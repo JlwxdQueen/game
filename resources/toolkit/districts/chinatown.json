@@ -1,0 +1,15 @@
+{
+  "id": "chinatown",
+  "buildings": [
+    "brown_walkup",
+    "tall_tenement",
+    "red_corner"
+  ],
+  "props": [
+    "trash_cluster",
+    "food_cart"
+  ],
+  "road_template": "street_2lane",
+  "density": 0.03,
+  "notes": "Existing approved assets; district-specific new art is not provided."
+}

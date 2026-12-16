@@ -1,0 +1,16 @@
+{
+  "id": "residential",
+  "buildings": [
+    "red_corner",
+    "brown_walkup",
+    "brownstone",
+    "converted_loft"
+  ],
+  "props": [
+    "trash_cluster",
+    "bench"
+  ],
+  "road_template": "street_2lane",
+  "density": 0.03,
+  "notes": "Existing approved assets"
+}

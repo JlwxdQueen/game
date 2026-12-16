@@ -68,6 +68,12 @@ static func create(parent: Node3D, entry: Dictionary, options: Dictionary = {}) 
 		host.add_child(instance)
 	elif entry.kind == "recipe":
 		match str(entry.recipe):
+			"warehouse":
+				var size := Vector3(float(options.get("width",18)),float(options.get("height",6)),float(options.get("depth",16)))
+				var builder := Builder.new()
+				builder.world = host
+				builder.building("PortWarehouse",Vector2.ZERO,size,Color(options.get("color","777f7b")))
+				host.set_meta("body_size",size)
 			"trash_cluster": street.trash_cluster(Vector3.ZERO)
 			"bench": street.bench(Vector3.ZERO,0)
 			"food_cart": street.food_cart(Vector3.ZERO)

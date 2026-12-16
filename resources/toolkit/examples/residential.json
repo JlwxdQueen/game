@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "seed": 2003,
+  "profile": "residential",
+  "bounds": [
+    -52,
+    -52,
+    104,
+    104
+  ],
+  "roads": [
+    {
+      "id": "main",
+      "points": [
+        [
+          0,
+          -52
+        ],
+        [
+          0,
+          52
+        ]
+      ],
+      "width": 14,
+      "lanes": 2,
+      "sidewalk": 3
+    },
+    {
+      "id": "cross",
+      "points": [
+        [
+          -52,
+          0
+        ],
+        [
+          52,
+          0
+        ]
+      ],
+      "width": 14,
+      "lanes": 2,
+      "sidewalk": 3
+    }
+  ],
+  "zones": {
+    "wn": {
+      "kind": "lot",
+      "rect": [
+        -42,
+        -41,
+        26,
+        28
+      ]
+    },
+    "service_wn": {
+      "kind": "service",
+      "rect": [
+        -18,
+        -38,
+        6,
+        22
+      ],
+      "y": 0
+    },
+    "parking_wn": {
+      "kind": "parking",
+      "rect": [
+        -6.6,
+        -31,
+        2,
+        8
+      ],
+      "y": 0.025,
+      "allow_road": true
+    },
+    "ws": {
+      "kind": "lot",
+      "rect": [
+        -42,
+        13,
+        26,
+        28
+      ]
+    },
+    "service_ws": {
+      "kind": "service",
+      "rect": [
+        -18,
+        16,
+        6,
+        22
+      ],
+      "y": 0
+    },
+    "parking_ws": {
+      "kind": "parking",
+      "rect": [
+        -6.6,
+        23,
+        2,
+        8
+      ],
+      "y": 0.025,
+      "allow_road": true
+    },
+    "en": {
+      "kind": "lot",
+      "rect": [
+        16,
+        -41,
+        26,
+        28
+      ]
+    },
+    "service_en": {
+      "kind": "service",
+      "rect": [
+        12,
+        -38,
+        6,
+        22
+      ],
+      "y": 0
+    },
+    "parking_en": {
+      "kind": "parking",
+      "rect": [
+        4.6,
+        -31,
+        2,
+        8
+      ],
+      "y": 0.025,
+      "allow_road": true
+    },
+    "es": {
+      "kind": "lot",
+      "rect": [
+        16,
+        13,
+        26,
+        28
+      ]
+    },
+    "service_es": {
+      "kind": "service",
+      "rect": [
+        12,
+        16,
+        6,
+        22
+      ],
+      "y": 0
+    },
+    "parking_es": {
+      "kind": "parking",
+      "rect": [
+        4.6,
+        23,
+        2,
+        8
+      ],
+      "y": 0.025,
+      "allow_road": true
+    }
+  },
+  "lots": [
+    {
+      "id": "building_wn",
+      "zone": "wn",
+      "at": [
+        -29,
+        0,
+        -27
+      ],
+      "rotation": 180,
+      "options": {
+        "width": 18,
+        "depth": 20,
+        "floors": 3,
+        "shop": "FULTON  DELI"
+      }
+    },
+    {
+      "id": "building_ws",
+      "zone": "ws",
+      "at": [
+        -29,
+        0,
+        27
+      ],
+      "rotation": 180,
+      "options": {
+        "width": 18,
+        "depth": 20,
+        "floors": 4,
+        "shop": "RECORDS  TAPES"
+      }
+    },
+    {
+      "id": "building_en",
+      "zone": "en",
+      "at": [
+        29,
+        0,
+        -27
+      ],
+      "rotation": 0,
+      "options": {
+        "width": 18,
+        "depth": 20,
+        "floors": 3,
+        "shop": "COIN  LAUNDRY"
+      }
+    },
+    {
+      "id": "building_es",
+      "zone": "es",
+      "at": [
+        29,
+        0,
+        27
+      ],
+      "rotation": 0,
+      "options": {
+        "width": 18,
+        "depth": 20,
+        "floors": 4,
+        "shop": "PAWN  CASH"
+      }
+    }
+  ],
+  "placements": [],
+  "scatter": [
+    {
+      "id": "props_wn",
+      "zone": "service_wn",
+      "assets": [
+        "trash_cluster"
+      ],
+      "count": 1,
+      "rotation_min": 0,
+      "rotation_max": 0,
+      "scale_min": 1,
+      "scale_max": 1
+    },
+    {
+      "id": "props_ws",
+      "zone": "service_ws",
+      "assets": [
+        "trash_cluster"
+      ],
+      "count": 1,
+      "rotation_min": 0,
+      "rotation_max": 0,
+      "scale_min": 1,
+      "scale_max": 1
+    },
+    {
+      "id": "props_en",
+      "zone": "service_en",
+      "assets": [
+        "trash_cluster"
+      ],
+      "count": 1,
+      "rotation_min": 0,
+      "rotation_max": 0,
+      "scale_min": 1,
+      "scale_max": 1
+    },
+    {
+      "id": "props_es",
+      "zone": "service_es",
+      "assets": [
+        "trash_cluster"
+      ],
+      "count": 1,
+      "rotation_min": 0,
+      "rotation_max": 0,
+      "scale_min": 1,
+      "scale_max": 1
+    }
+  ],
+  "protected": [
+    {
+      "id": "crossing_west",
+      "rect": [
+        -52,
+        -10,
+        42,
+        20
+      ]
+    },
+    {
+      "id": "crossing_east",
+      "rect": [
+        10,
+        -10,
+        42,
+        20
+      ]
+    }
+  ],
+  "traffic": {
+    "parking": [
+      {
+        "id": "car_wn",
+        "zone": "parking_wn",
+        "asset": "sedan",
+        "at": [
+          -5.6,
+          0.025,
+          -27
+        ],
+        "rotation": 0,
+        "options": {
+          "paint": "596761"
+        }
+      },
+      {
+        "id": "car_ws",
+        "zone": "parking_ws",
+        "asset": "hatchback",
+        "at": [
+          -5.6,
+          0.025,
+          27
+        ],
+        "rotation": 0,
+        "options": {
+          "paint": "714a45"
+        }
+      },
+      {
+        "id": "car_en",
+        "zone": "parking_en",
+        "asset": "wagon",
+        "at": [
+          5.6,
+          0.025,
+          -27
+        ],
+        "rotation": 180,
+        "options": {
+          "paint": "4b596a"
+        }
+      },
+      {
+        "id": "car_es",
+        "zone": "parking_es",
+        "asset": "van",
+        "at": [
+          5.6,
+          0.025,
+          27
+        ],
+        "rotation": 180,
+        "options": {
+          "paint": "988c65"
+        }
+      }
+    ],
+    "routes": [
+      {
+        "id": "turn",
+        "from": "main:0:lane0:0",
+        "to": "cross:0:lane0:2"
+      }
+    ]
+  },
+  "budgets": {
+    "placements": 160,
+    "nodes": 18000,
+    "materials": 120
+  }
+}

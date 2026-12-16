@@ -2,8 +2,12 @@ extends RefCounted
 const Factory = preload("res://scripts/toolkit/asset_factory.gd")
 
 static func own(node: Node, root: Node) -> void:
-	if node != root: node.owner = root
+	if node != root and node.owner == null: node.owner = root
 	for child in node.get_children(): own(child,root)
+
+static func clear_external_owners(node: Node, old_root: Node) -> void:
+	if node.owner == old_root: node.owner = null
+	for child in node.get_children(): clear_external_owners(child,old_root)
 
 static func skeleton(parent: Node) -> Node3D:
 	var root := Node3D.new()
@@ -32,6 +36,7 @@ static func save(root: Node3D, path: String, preserve_manual: bool = true) -> Di
 			var manual := old.get_node_or_null("Manual")
 			if manual:
 				for child in manual.get_children():
+					clear_external_owners(child,old)
 					manual.remove_child(child)
 					root.get_node("Manual").add_child(child)
 		old.free()

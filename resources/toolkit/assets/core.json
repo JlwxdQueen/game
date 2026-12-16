@@ -270,15 +270,15 @@
     "category": "street",
     "kind": "recipe",
     "size": [
-      2.8,
+      5,
       1.6,
-      1.4
+      5
     ],
     "zones": [
       "service",
       "courtyard"
     ],
-    "collision": true,
+    "collision": false,
     "materials": [],
     "recipe": "trash_cluster"
   },
@@ -304,14 +304,14 @@
     "category": "street",
     "kind": "recipe",
     "size": [
-      2,
-      2.8,
-      1.5
+      3.3,
+      3.3,
+      3.3
     ],
     "zones": [
       "service"
     ],
-    "collision": false,
+    "collision": true,
     "materials": [],
     "recipe": "food_cart"
   },
@@ -539,5 +539,26 @@
     "lanes": 2,
     "width": 14,
     "sidewalk": 3
+  },
+  {
+    "id": "warehouse",
+    "category": "buildings",
+    "kind": "recipe",
+    "recipe": "warehouse",
+    "size": [
+      18,
+      6,
+      16
+    ],
+    "zones": [
+      "lot",
+      "industrial",
+      "port"
+    ],
+    "collision": true,
+    "materials": [
+      "brick",
+      "metal"
+    ]
   }
 ]
