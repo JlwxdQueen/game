@@ -1,0 +1,29 @@
+{
+  "verified_at": "2026-12-16T20:05:06.899883",
+  "command": "./test",
+  "passed": true,
+  "gut_cases": 27,
+  "legacy_suites": 9,
+  "runner_self_tests": 14,
+  "stages": 12,
+  "checkpoint": ".checkpoints/before-architecture-20261216-193931.tar.gz",
+  "unchanged_files": {
+    "project.godot": true,
+    "scripts/player.gd": true,
+    "scripts/car.gd": true,
+    "scripts/enemy.gd": true,
+    "scripts/pistol.gd": true,
+    "scripts/missions.gd": true,
+    "scripts/logistics.gd": true,
+    "scripts/territories.gd": true,
+    "scripts/police.gd": true,
+    "scripts/district_builder.gd": true,
+    "scripts/city_materials.gd": true
+  },
+  "visual_asset_contract_entries": 59,
+  "graphical_checks": [
+    "main: Metal/Forward+, no errors",
+    "independent city demo: Metal/Forward+, no errors"
+  ],
+  "remaining_work": "Incrementally isolate World UI, checkpoint orchestration and controller dependencies; see ARCHITECTURE.md."
+}

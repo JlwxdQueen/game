@@ -1,0 +1,7 @@
+{
+  "version": "9.6.1",
+  "source": "https://github.com/bitwes/Gut/releases/tag/v9.6.1",
+  "archive_sha256": "3eddacf23d69109e0bef4efa6c9194b1c9e5f812b5124eca438850c9142a2372",
+  "license": "addons/gut/LICENSE.md",
+  "godot_verified": "4.8.stable.official.6b1d9928d"
+}

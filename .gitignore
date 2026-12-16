@@ -1,0 +1,6 @@
+.godot/
+.DS_Store
+
+.checkpoints/
+.test-results/
+__pycache__/

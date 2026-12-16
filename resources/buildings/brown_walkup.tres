@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/building_profile.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "brown_walkup"
+title = "Узкий кирпичный walk-up"
+floors = 3
+height = 8.4
+brick_kind = "brick"
+brick_tint = Color(0.5019607843137255, 0.3686274509803922, 0.28627450980392155, 1)
+window_width = 1.35
+window_spacing = 3.2
+cornice = 1
+roof_layout = 1
+escape_offset = 1.8

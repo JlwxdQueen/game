@@ -1,0 +1,23 @@
+{
+	"device": "Apple M4 (Apple9)",
+	"notes": "Visible window on this Mac; measured cadence includes vsync and OS scheduling, not an uncapped GPU benchmark.",
+	"renderer": "Forward+ Metal",
+	"views": [
+		{
+			"elapsed_seconds": 3.03263,
+			"frames": 180,
+			"mean_draw_calls": 1637.0,
+			"mean_primitives": 172141.0,
+			"observed_fps": 59.3544217395462,
+			"view": "home_gameplay_1280x800"
+		},
+		{
+			"elapsed_seconds": 3.000286,
+			"frames": 180,
+			"mean_draw_calls": 1766.0,
+			"mean_primitives": 200077.0,
+			"observed_fps": 59.9942805452547,
+			"view": "reference_street_1280x800"
+		}
+	]
+}

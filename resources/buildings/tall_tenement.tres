@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/building_profile.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "tall_tenement"
+title = "Пятиэтажный тенемент"
+floors = 5
+height = 14.0
+brick_kind = "brick"
+brick_tint = Color(0.47058823529411764, 0.3411764705882353, 0.29411764705882354, 1)
+window_width = 1.3
+window_spacing = 3.5
+cornice = 1
+roof_layout = 3
+escape_offset = 2.4

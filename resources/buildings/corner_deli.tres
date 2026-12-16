@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/building_profile.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "corner_deli"
+title = "Низкий угловой deli"
+floors = 1
+height = 4.0
+brick_kind = "brick_alt"
+brick_tint = Color(0.6980392156862745, 0.5490196078431373, 0.396078431372549, 1)
+window_width = 1.45
+window_spacing = 4.5
+cornice = 0
+roof_layout = 2
+escape_offset = 0

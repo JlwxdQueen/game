@@ -1,0 +1,18 @@
+# PS2 city albedo atlas
+
+Generated with the built-in imagegen tool. Source: `ps2-city-atlas.png`. Runtime tiles: `ps2/*.png`, 256 × 256 (asphalt: 128 × 128), built by `tools/import_ps2_atlas.gd`. The generated atlas contains fictional signage and photographic-style material details; it is not a photograph of the game scene.
+
+## Generation prompt
+
+Asset type: ORIGINAL GAME TEXTURE ATLAS for a Godot PS2-era realistic urban crime game, not a screenshot or scene render. Create one square 1536x1536 texture sheet divided EXACTLY into a 4 by 4 grid of 16 equal square tiles, with NO gutters, NO grid lines, NO labels, NO perspective. All images strictly front-on orthographic albedo photographs, neutral overcast light, no cast shadows. Slightly soft photo-sourced realism like 2002-2006 PC/PS2 textures, muted dirty varied colors, baked grime and wear, NOT cartoon, NOT painted, NOT stylized low-poly.
+Tile order left to right, top to bottom:
+ROW 1: (1) weathered dark reddish brown NYC brick wall, uneven individual bricks, mortar, soot, 10 brick courses across tile; (2) dirty faded tan grey brick wall, flaked surfaces, mortar, 10 courses; (3) old concrete sidewalk, 4x4 large square cracked slabs with grime joints and gum stains; (4) natural dark charcoal weathered asphalt, thin branching cracks, grit, faint old tire scuffs and subtle repair scars, NO paving stones.
+ROW 2: (5) worn flat tar roof with seams, dust patches, accumulated dirt; (6) old painted oxidized grey-green sheet metal with rust streaks, not shiny; (7) ONE dark dirty NYC sash window, frame tightly fitting entire square, two vertically stacked panes, painted worn wood, dusty streaked glass, dark curtains behind, subdued believable subtle reflection; (8) ONE grimy shop display window, large glass with dusty faded small ads near edges and visible shelves of grocery goods behind it, tight front-on crop, entire square is window.
+ROW 3: (9) old grey metal roller shutter, horizontal slats with rubbed paint, dirt and a little faded white graffiti; (10) faded dark green vintage store sign board with text 'DELI GROCERY', cream weathered lettering, entire square sign board; (11) faded burgundy record shop sign board with text 'RECORDS TAPES', cream weathered lettering, entire square sign; (12) battered timber crate sides with nailed planks and old paper shipping labels.
+ROW 4: (13) dirty newspaper and overlapping faded street-ad posters, entirely fills square, original fictional ads, no existing brands; (14) faded striped green and dirty cream fabric awning, stained and sun-bleached; (15) dark green scratched dumpster paint with dents, dirty streaks and small old stickers, flat texture; (16) cream/yellow worn road paint on rough asphalt, abstract irregular chipped paint filling whole tile, NOT words or road scene.
+The tiles are raw usable textures, not objects floating on backgrounds. Brick, concrete, asphalt, roof and metal must tile as well as possible. Avoid uniform mathematical patterns, HDR, lighting highlights, extreme gloss, outlines, isometric assets, bevels.
+
+
+## Rebuild
+
+Run Godot with `--headless --path <project> --script res://tools/import_ps2_atlas.gd -- <absolute-path-to-ps2-city-atlas.png>`, then run Godot's editor with `--headless --editor --import --quit`. After the first import, run `python3 tools/configure_texture_imports.py` and import once more to generate mipmaps. Existing `.png.import` files retain these settings on later rebuilds. The importer also builds a chipped road-paint alpha mask, neutral grain for fabric/paint/rubber, and a soft tyre-scuff stencil. These are asset build steps; gameplay loads the saved PNGs directly.

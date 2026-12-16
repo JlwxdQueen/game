@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/building_profile.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "converted_loft"
+title = "Бывший склад с лофтом"
+floors = 4
+height = 11.2
+brick_kind = "brick"
+brick_tint = Color(0.6313725490196078, 0.5176470588235295, 0.4392156862745098, 1)
+window_width = 1.9
+window_spacing = 4.7
+cornice = 2
+roof_layout = 4
+escape_offset = 0.9
