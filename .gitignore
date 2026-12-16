@@ -4,3 +4,5 @@
 .checkpoints/
 .test-results/
 __pycache__/
+
+.toolkit-cache/

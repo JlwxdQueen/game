@@ -1,0 +1,543 @@
+[
+  {
+    "id": "brown_walkup",
+    "category": "buildings",
+    "kind": "profile",
+    "size": [
+      18,
+      14,
+      12
+    ],
+    "zones": [
+      "lot"
+    ],
+    "collision": true,
+    "materials": [
+      "profile"
+    ],
+    "path": "res://resources/buildings/brown_walkup.tres"
+  },
+  {
+    "id": "brownstone",
+    "category": "buildings",
+    "kind": "profile",
+    "size": [
+      18,
+      14,
+      12
+    ],
+    "zones": [
+      "lot"
+    ],
+    "collision": true,
+    "materials": [
+      "profile"
+    ],
+    "path": "res://resources/buildings/brownstone.tres"
+  },
+  {
+    "id": "converted_loft",
+    "category": "buildings",
+    "kind": "profile",
+    "size": [
+      18,
+      14,
+      12
+    ],
+    "zones": [
+      "lot"
+    ],
+    "collision": true,
+    "materials": [
+      "profile"
+    ],
+    "path": "res://resources/buildings/converted_loft.tres"
+  },
+  {
+    "id": "corner_deli",
+    "category": "buildings",
+    "kind": "profile",
+    "size": [
+      18,
+      14,
+      12
+    ],
+    "zones": [
+      "lot"
+    ],
+    "collision": true,
+    "materials": [
+      "profile"
+    ],
+    "path": "res://resources/buildings/corner_deli.tres"
+  },
+  {
+    "id": "cream_retail",
+    "category": "buildings",
+    "kind": "profile",
+    "size": [
+      18,
+      14,
+      12
+    ],
+    "zones": [
+      "lot"
+    ],
+    "collision": true,
+    "materials": [
+      "profile"
+    ],
+    "path": "res://resources/buildings/cream_retail.tres"
+  },
+  {
+    "id": "red_corner",
+    "category": "buildings",
+    "kind": "profile",
+    "size": [
+      18,
+      14,
+      12
+    ],
+    "zones": [
+      "lot"
+    ],
+    "collision": true,
+    "materials": [
+      "profile"
+    ],
+    "path": "res://resources/buildings/red_corner.tres"
+  },
+  {
+    "id": "tall_tenement",
+    "category": "buildings",
+    "kind": "profile",
+    "size": [
+      18,
+      14,
+      12
+    ],
+    "zones": [
+      "lot"
+    ],
+    "collision": true,
+    "materials": [
+      "profile"
+    ],
+    "path": "res://resources/buildings/tall_tenement.tres"
+  },
+  {
+    "id": "hvac",
+    "category": "architecture",
+    "kind": "scene",
+    "size": [
+      2,
+      1.5,
+      2
+    ],
+    "zones": [
+      "roof"
+    ],
+    "collision": false,
+    "materials": [],
+    "path": "res://scenes/props/roof_hvac.tscn"
+  },
+  {
+    "id": "vent",
+    "category": "architecture",
+    "kind": "scene",
+    "size": [
+      0.6,
+      2,
+      0.6
+    ],
+    "zones": [
+      "roof"
+    ],
+    "collision": false,
+    "materials": [],
+    "path": "res://scenes/props/vent_stack.tscn"
+  },
+  {
+    "id": "meter",
+    "category": "architecture",
+    "kind": "scene",
+    "size": [
+      0.3,
+      1.4,
+      0.3
+    ],
+    "zones": [
+      "sidewalk"
+    ],
+    "collision": false,
+    "materials": [],
+    "path": "res://scenes/props/parking_meter.tscn"
+  },
+  {
+    "id": "fire_escape",
+    "category": "architecture",
+    "kind": "scene",
+    "size": [
+      3.4,
+      12,
+      2
+    ],
+    "zones": [
+      "facade"
+    ],
+    "collision": false,
+    "materials": [],
+    "path": "res://scenes/props/fire_escape.tscn"
+  },
+  {
+    "id": "sedan",
+    "category": "vehicles",
+    "kind": "scene",
+    "size": [
+      1.8,
+      1.55,
+      4.3
+    ],
+    "zones": [
+      "parking"
+    ],
+    "collision": true,
+    "materials": [
+      "paint"
+    ],
+    "path": "res://scenes/props/parked_vehicle.tscn",
+    "model": 0
+  },
+  {
+    "id": "hatchback",
+    "category": "vehicles",
+    "kind": "scene",
+    "size": [
+      1.8,
+      1.55,
+      3.6
+    ],
+    "zones": [
+      "parking"
+    ],
+    "collision": true,
+    "materials": [
+      "paint"
+    ],
+    "path": "res://scenes/props/parked_vehicle.tscn",
+    "model": 1
+  },
+  {
+    "id": "wagon",
+    "category": "vehicles",
+    "kind": "scene",
+    "size": [
+      1.8,
+      1.62,
+      4.5
+    ],
+    "zones": [
+      "parking"
+    ],
+    "collision": true,
+    "materials": [
+      "paint"
+    ],
+    "path": "res://scenes/props/parked_vehicle.tscn",
+    "model": 2
+  },
+  {
+    "id": "van",
+    "category": "vehicles",
+    "kind": "scene",
+    "size": [
+      1.88,
+      2.15,
+      4.7
+    ],
+    "zones": [
+      "parking"
+    ],
+    "collision": true,
+    "materials": [
+      "paint"
+    ],
+    "path": "res://scenes/props/parked_vehicle.tscn",
+    "model": 3
+  },
+  {
+    "id": "trash_cluster",
+    "category": "street",
+    "kind": "recipe",
+    "size": [
+      2.8,
+      1.6,
+      1.4
+    ],
+    "zones": [
+      "service",
+      "courtyard"
+    ],
+    "collision": true,
+    "materials": [],
+    "recipe": "trash_cluster"
+  },
+  {
+    "id": "bench",
+    "category": "street",
+    "kind": "recipe",
+    "size": [
+      2.6,
+      1.2,
+      1.1
+    ],
+    "zones": [
+      "sidewalk",
+      "courtyard"
+    ],
+    "collision": false,
+    "materials": [],
+    "recipe": "bench"
+  },
+  {
+    "id": "food_cart",
+    "category": "street",
+    "kind": "recipe",
+    "size": [
+      2,
+      2.8,
+      1.5
+    ],
+    "zones": [
+      "service"
+    ],
+    "collision": false,
+    "materials": [],
+    "recipe": "food_cart"
+  },
+  {
+    "id": "papers",
+    "category": "decals",
+    "kind": "recipe",
+    "size": [
+      0.7,
+      0.01,
+      0.7
+    ],
+    "zones": [
+      "service",
+      "courtyard"
+    ],
+    "collision": false,
+    "materials": [],
+    "recipe": "papers"
+  },
+  {
+    "id": "crate",
+    "category": "industrial",
+    "kind": "recipe",
+    "size": [
+      1.2,
+      1.2,
+      1.2
+    ],
+    "zones": [
+      "industrial",
+      "port"
+    ],
+    "collision": true,
+    "materials": [],
+    "recipe": "crate"
+  },
+  {
+    "id": "container",
+    "category": "port",
+    "kind": "recipe",
+    "size": [
+      6,
+      2.7,
+      2.4
+    ],
+    "zones": [
+      "industrial",
+      "port"
+    ],
+    "collision": true,
+    "materials": [],
+    "recipe": "container"
+  },
+  {
+    "id": "shopfront",
+    "category": "signage",
+    "kind": "recipe",
+    "size": [
+      6,
+      3,
+      0.8
+    ],
+    "zones": [
+      "facade"
+    ],
+    "collision": false,
+    "materials": [],
+    "recipe": "shopfront"
+  },
+  {
+    "id": "material_asphalt",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "asphalt"
+  },
+  {
+    "id": "material_concrete",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "concrete"
+  },
+  {
+    "id": "material_brick",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "brick"
+  },
+  {
+    "id": "material_brick_alt",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "brick_alt"
+  },
+  {
+    "id": "material_stone",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "stone"
+  },
+  {
+    "id": "material_roof",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "roof"
+  },
+  {
+    "id": "material_metal",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "metal"
+  },
+  {
+    "id": "material_wood",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "wood"
+  },
+  {
+    "id": "material_paper",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "paper"
+  },
+  {
+    "id": "material_awning",
+    "category": "materials",
+    "kind": "material",
+    "size": [
+      1,
+      1,
+      1
+    ],
+    "zones": [],
+    "collision": false,
+    "materials": [],
+    "material": "awning"
+  },
+  {
+    "id": "street_2lane",
+    "category": "roads",
+    "kind": "road",
+    "size": [
+      14,
+      0.2,
+      40
+    ],
+    "zones": [
+      "road"
+    ],
+    "collision": false,
+    "materials": [],
+    "lanes": 2,
+    "width": 14,
+    "sidewalk": 3
+  }
+]
