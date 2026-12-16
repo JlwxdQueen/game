@@ -121,7 +121,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		cancel_aim()
 		if has_last_seen:
-			var direction: Vector3 = navigation.direction(self, last_seen, player)
+			var direction: Vector3 = navigation.direction(self, last_seen, player, delta)
 			velocity.x = direction.x * MOVE_SPEED
 			velocity.z = direction.z * MOVE_SPEED
 			if direction != Vector3.ZERO:

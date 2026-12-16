@@ -154,3 +154,67 @@ func test_driving_and_dead_player_do_not_trigger_pursuit() -> void:
 		assert_almost_eq(enemy.velocity.x, 0.0, 0.001)
 		assert_almost_eq(enemy.velocity.z, 0.0, 0.001)
 		assert_false(enemy.aiming)
+
+
+func remember_position_and_hide_player() -> Vector3:
+	var goal := player.position
+	enemy.alerted = true
+	enemy.has_last_seen = true
+	enemy.last_seen = goal
+	player.position = Vector3(30, 0.1, 0)
+	return goal
+
+
+func pursue_for_frames(frames: int) -> void:
+	for i in frames:
+		enemy._physics_process(1.0 / 60.0)
+		await get_tree().physics_frame
+
+
+func test_new_obstacle_replans_pursuit_without_revealing_hidden_player() -> void:
+	var goal := remember_position_and_hide_player()
+	await get_tree().physics_frame
+	await pursue_for_frames(15)
+	# A vehicle-sized obstacle enters an already planned, initially clear route.
+	box(Vector3(0, 1.5, 0), Vector3(2, 3, 6))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await pursue_for_frames(420)
+	assert_lt(enemy.position.distance_to(goal), 0.8, "enemy bypasses the new obstacle")
+	assert_eq(enemy.last_seen, goal, "replanning uses memory, not hidden movement")
+	assert_false(enemy.aiming)
+	assert_eq(player.health, 100)
+
+
+func test_unreachable_pursuit_resumes_when_passage_opens() -> void:
+	var goal := remember_position_and_hide_player()
+	var barrier := box(Vector3(0, 1.5, 0), Vector3(2, 3, 40))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await pursue_for_frames(60)
+	assert_almost_eq(enemy.position.x, -5.0, 0.05, "sealed route stays impassable")
+	barrier.queue_free()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await pursue_for_frames(300)
+	assert_lt(enemy.position.distance_to(goal), 0.8, "enemy resumes after the obstacle leaves")
+	var arrived := enemy.position
+	await pursue_for_frames(90)
+	assert_lt(enemy.position.distance_to(arrived), 0.05, "arrival ends pursuit at remembered position")
+	assert_eq(enemy.last_seen, goal)
+
+
+func test_replanning_next_to_wall_never_opens_blocked_cells() -> void:
+	var goal := remember_position_and_hide_player()
+	enemy.position.x = -1.4
+	var barrier := box(Vector3(0, 1.5, 0), Vector3(2, 3, 40))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await pursue_for_frames(120)
+	assert_lt(enemy.position.x, -1.3, "near-wall start cannot connect through the wall")
+	assert_true(enemy.navigation.path.is_empty(), "no partial path crosses a sealed barrier")
+	barrier.queue_free()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await pursue_for_frames(240)
+	assert_lt(enemy.position.distance_to(goal), 0.8, "retry still resumes after removal")
