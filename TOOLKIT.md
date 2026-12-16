@@ -1,0 +1,65 @@
+# Инструменты разработки
+
+Краткая карта для новой сессии. Полный формат JSON, параметры кисти и ограничения — [DEVELOPMENT_TOOLKIT.md](docs/DEVELOPMENT_TOOLKIT.md). Сначала использовать существующие инструменты и ассеты; не писать отдельный генератор для каждой локации.
+
+## Реализовано и проверено
+
+Python 3.9+ (stdlib), установленный Godot 4.8; `GODOT_BIN` переопределяет найденный путь. Работать из корня репозитория. Все команды, кроме capture, headless; отчёт JSON, успех — `ok:true` и код 0. Ошибка/таймаут не считается успехом.
+
+```sh
+./dev assets
+./dev assets vehicles
+./dev roads res://resources/toolkit/examples/roads.json
+./dev asset res://resources/toolkit/examples/building.json res://scenes/generated/my_building.tscn
+./dev scatter res://resources/toolkit/examples/scatter.json
+./dev traffic res://resources/toolkit/examples/roads.json
+./dev plan res://resources/toolkit/examples/residential.json
+./dev validate res://resources/toolkit/examples/residential.json
+./dev build res://resources/toolkit/examples/residential.json res://scenes/generated/my_block.tscn
+./dev validate-scene res://scenes/generated/my_block.tscn
+./test --suite toolkit
+```
+
+`roads/scatter/traffic/plan` описывают результат, `asset/build` сохраняют сцену; validate проверяет конфигурацию, validate-scene — реальные узлы/коллизии/бюджеты. Для настоящего рендера с окном: `./dev capture res://scenes/generated/my_block.tscn res://.toolkit-cache/my_block.png` (папка кэша должна существовать). Полный набор — `./test`, наблюдение — `./test --watch`.
+
+## Библиотека и формат
+
+[assets/*.json](resources/toolkit/assets) автоматически регистрируются по алфавиту. Запись: уникальный `id`, `category`, `kind`, габарит `size:[x,y,z]`, разрешённые `zones`, `collision`, `materials`; у scene/profile — project `path`. Обычная новая модель добавляется PackedScene-регистрацией, без новой recipe в коде.
+
+Категории: buildings, architecture, roads, vehicles, street, industrial, port, vegetation, signage, decals, materials. Растительность пока без ассетов. Есть семь building profiles, склад, четыре модели статичных авто, архитектурные сцены, существующие рецепты props, материалы и шаблон дороги. Точный список получать `./dev assets`, а не считать документы каталогом идентификаторов.
+
+[Рабочий пример квартала](resources/toolkit/examples/residential.json): `seed`, `bounds`, `profile`, `roads`, `zones`, `lots`/`placements`, `scatter`, `protected`, `traffic`, `budgets`. Координаты `[x,y,z]`, rect `[x,z,width,depth]`, rotation — градусы по Y, scale — равномерный. Менять копию конфигурации и новый output, прежде чем заменять утверждённый контент.
+
+## API по подсистемам
+
+| Файл в scripts/toolkit | Назначение / основные методы |
+|---|---|
+| [asset_library.gd](scripts/toolkit/asset_library.gd) | `scan/register/list_assets`; копии metadata, проверка регистраций |
+| [road_builder.gd](scripts/toolkit/road_builder.gd) | `plan/build`, rect и walking strips; ортогональная сеть |
+| [asset_factory.gd](scripts/toolkit/asset_factory.gd) | `check/create`, `freeze/pack`; существующие профили/модули, не новые стили |
+| [placement.gd](scripts/toolkit/placement.gd) | `footprint/allowed/scatter`; seed, зоны, пересечения, защищённые проходы |
+| [traffic_builder.gd](scripts/toolkit/traffic_builder.gd) | `plan/route_path/astar`; полосы, направления, спавны, парковки, связи |
+| [district_tool.gd](scripts/toolkit/district_tool.gd) | `schema/plan/build/manual_from_file`; план не меняет вход |
+| [world_validator.gd](scripts/toolkit/world_validator.gd) | `inspect(root)` → ok/errors/warnings/counts; id/координаты/путь узла |
+| [scene_export.gd](scripts/toolkit/scene_export.gd) | `restore_manual/save`; native export и проверка разрешённого output |
+| [edit_operations.gd](scripts/toolkit/edit_operations.gd) | Общие операции владения/переноса/замены для Editor UndoRedo и тестов |
+
+`create` требует предварительного `check`, полноценная сборка — успешного plan. Старые procedural-модули строятся в `_ready`, поэтому родитель должен быть в SceneTree. Глобальный CityMeshBatch нельзя вызывать в живом редакторном мире.
+
+## Godot Editor и сохранность работы
+
+Плагин World Toolkit включён в [project.godot](project.godot). Панель: путь JSON → Preview; каталог → options → Paint/Brush; Promote to Manual; Delete Manual; Validate current level. Фоновые данные проверяются тем же CLI; первый ассет может задержать UI, timeout процесса 120с. Общие UndoRedo-операции проверены автоматически; удобство мыши вручную ещё не подтверждено.
+
+`Generated` заменяется при сборке, `Manual` сохраняется. **Перед ручной правкой сгенерированного объекта перенести его через Promote в Manual.** Его id исключается из следующей генерации. Произвольные правки внутри Generated не гарантируются. Неизвестные ручные объекты сохраняются, но без metadata placement проверка их размещения ограничена предупреждением.
+
+Кандидат `.toolkit-cache/candidate.tscn` нужно сохранить через Save As в `scenes/`. Кэш, отчёты и локальные архивы не коммитятся и не являются единственным местом хранения ручной работы. Повторный build чужой сцены, например main.tscn, запрещён; неудачная сборка не должна менять прежний файл.
+
+## Частичная реализация и границы
+
+- Дороги — прямые ортогональные участки/обычные соединения; без кривых, произвольных направлений и уровней. Редактирование точек сейчас в JSON, не полноценный визуальный дорожный редактор.
+- Brush — горизонтальная поверхность/явная плоскость Y; не рисование по произвольным стенам. Валидация консервативна: footprint, зоны, BoxShape-габариты, высоты, budgets; не точные пересечения любых полигонов.
+- Шесть профилей районов используют имеющуюся библиотеку; Chinatown/business ещё без отдельного специфичного арта.
+- Транспортный граф экспортируется, но не создаёт новый ИИ движения и не заменяет игровую навигацию DistrictLayout.
+- `batch:false` сохраняет отдельные меши для тонкой правки; обычный batch сохраняет корни, группы, коллизии и MultiMesh. Число мешей не равно FPS.
+
+**Запланировано / требует решения:** подключение экспортированного квартала к игровой сессии, расширенные дорожные инструменты, новая районная библиотека и UX-приоритеты — отдельные задачи. Порядок — [ROADMAP.md](ROADMAP.md).
