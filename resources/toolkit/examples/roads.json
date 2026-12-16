@@ -1,0 +1,1 @@
+{"roads":[{"id":"main","points":[[0,-45],[0,45]],"width":14,"lanes":2,"sidewalk":3},{"id":"cross","points":[[-45,0],[45,0]],"width":14,"lanes":2,"sidewalk":3}],"traffic":{"routes":[{"id":"turn","from":"main:0:lane0:0","to":"cross:0:lane0:2"}]}}

@@ -19,6 +19,14 @@ func run() -> void:
 			result["ok"] = result.errors.is_empty()
 		else:
 			result = {"ok":false,"errors":["Invalid JSON config"]}
+	elif args.size() > 1 and args[0] == "traffic":
+		var data = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
+		if data is Dictionary:
+			var network := preload("res://scripts/toolkit/road_builder.gd").plan(data.get("roads",[]))
+			result = preload("res://scripts/toolkit/traffic_builder.gd").plan(network,data.get("traffic",{}))
+			result.errors.append_array(network.errors)
+			result["ok"] = result.errors.is_empty()
+		else: result = {"ok":false,"errors":["Invalid config"]}
 	elif args.size() > 1 and args[0] == "scatter":
 		var data = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
 		if data is Dictionary:
