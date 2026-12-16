@@ -1,0 +1,1 @@
+{"seed":2003,"zones":{"yard":{"kind":"courtyard","rect":[10,10,20,20]}},"scatter":[{"id":"litter","zone":"yard","assets":["trash_cluster","bench"],"count":8}],"protected":[{"id":"walk","rect":[10,10,3,20]}]}

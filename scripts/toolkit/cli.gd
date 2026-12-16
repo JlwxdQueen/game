@@ -19,6 +19,14 @@ func run() -> void:
 			result["ok"] = result.errors.is_empty()
 		else:
 			result = {"ok":false,"errors":["Invalid JSON config"]}
+	elif args.size() > 1 and args[0] == "scatter":
+		var data = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
+		if data is Dictionary:
+			var network := preload("res://scripts/toolkit/road_builder.gd").plan(data.get("roads",[]))
+			result = preload("res://scripts/toolkit/placement.gd").scatter(data.get("scatter",[]),data.get("zones",{}),library.entries,network,[],data.get("protected",[]),int(data.get("seed",2003)))
+			result.errors.append_array(network.errors)
+			result["ok"] = result.errors.is_empty()
+		else: result = {"ok":false,"errors":["Invalid config"]}
 	elif args.size() > 2 and args[0] == "asset":
 		var data = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
 		if data is Dictionary and library.entries.has(data.get("asset", "")):
