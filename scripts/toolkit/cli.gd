@@ -19,6 +19,20 @@ func run() -> void:
 			result["ok"] = result.errors.is_empty()
 		else:
 			result = {"ok":false,"errors":["Invalid JSON config"]}
+	elif args.size() > 2 and args[0] == "asset":
+		var data = JSON.parse_string(FileAccess.get_file_as_string(args[1]))
+		if data is Dictionary and library.entries.has(data.get("asset", "")):
+			var entry: Dictionary = library.entries[data.asset]
+			var factory = preload("res://scripts/toolkit/asset_factory.gd")
+			var errors: Array = factory.check(entry,data.get("options",{}))
+			if errors.is_empty() and entry.kind in ["profile","scene","recipe"]:
+				var exporter = preload("res://scripts/toolkit/scene_export.gd")
+				var scene: Node3D = exporter.skeleton(root)
+				factory.create(scene.get_node("Generated"),entry,data.get("options",{}))
+				result = exporter.save(scene,args[2])
+				scene.free()
+			else: result = {"ok":false,"errors":errors if not errors.is_empty() else ["Asset kind cannot be instantiated"]}
+		else: result = {"ok":false,"errors":["Invalid config or unknown asset"]}
 	else:
 		result = {"ok": false, "errors": ["Unknown command"]}
 	print("TOOLKIT_RESULT " + JSON.stringify(result))

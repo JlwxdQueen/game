@@ -1,0 +1,26 @@
+extends "res://addons/gut/test.gd"
+const Factory = preload("res://scripts/toolkit/asset_factory.gd")
+const Library = preload("res://scripts/toolkit/asset_library.gd")
+func test_profile_is_copied_and_scene_survives_reload_without_duplicate_geometry() -> void:
+	var library := Library.new()
+	library.scan()
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var original: Resource = load(library.entries.red_corner.path)
+	var floors: int = original.floors
+	var building := Factory.create(root,library.entries.red_corner,{"width":12,"depth":10,"floors":2,"roof":true,"escape":true,"shop":"PAWN  CASH"})
+	assert_eq(original.floors,floors)
+	assert_eq(building.get_meta("body_size"),Vector3(12,5.6,10))
+	assert_gt(building.find_children("*","MultiMeshInstance3D",true,false).size(),0)
+	var before := building.find_children("*","MeshInstance3D",true,false).size()
+	var scene := Factory.pack(building)
+	var copy := scene.instantiate()
+	add_child_autofree(copy)
+	assert_eq(copy.find_children("*","MeshInstance3D",true,false).size(),before)
+	assert_gt(copy.find_children("*","CollisionShape3D",true,false).size(),0)
+func test_invalid_parameters_are_rejected_before_allocation() -> void:
+	var library := Library.new()
+	library.scan()
+	assert_gt(Factory.check(library.entries.red_corner,{"floors":99}).size(),0)
+	assert_gt(Factory.check(library.entries.red_corner,{"width":-2}).size(),0)
+	assert_gt(Factory.check(library.entries.red_corner,{"window_spacing":0}).size(),0)

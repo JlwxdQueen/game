@@ -21,4 +21,4 @@ func test_geometry_does_not_cover_crossing_with_sidewalk() -> void:
 	assert_gt(root.get_child_count(),20)
 	for node in root.get_children():
 		if str(node.name).begins_with("Sidewalk"):
-			assert_gt(maxf(absf(node.position.x),absf(node.position.z)),7)
+			assert_gt(maxf(absf(node.position.x),absf(node.position.z)),7.0)
