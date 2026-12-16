@@ -14,7 +14,7 @@ GROUPS = {
  'toolkit':([],['test_toolkit_library','test_toolkit_roads','test_toolkit_buildings','test_toolkit_placement','test_toolkit_traffic','test_toolkit_district','test_toolkit_editing','test_toolkit_validation','test_toolkit_pipeline']),
  'input':(['pistol','combat','missions'],['test_input_bindings','test_reload']),
  'pistol':(['pistol','combat','missions','logistics','district'],['test_reload']),
- 'combat':(['combat','missions','logistics','district'],['test_reload']),
+ 'combat':(['combat','missions','logistics','district'],['test_reload','test_enemy_pursuit']),
  'driving':(['missions','police','district'],[]),
  'missions':(['missions','economy','district'],['test_session_contracts']),
  'economy':(['economy','logistics','territories'],['test_economy','test_economy_rules','test_session_contracts']),
@@ -34,6 +34,7 @@ EXACT = {
  'scripts/management_ui.gd':{'economy'}, 'scripts/territory_map.gd':{'territories'},
  'scripts/logistics_ui.gd':{'logistics'}, 'scripts/core/economy_rules.gd':{'economy'},
  'scripts/core/input_bindings.gd':{'input'},
+ 'scripts/core/enemy_navigation.gd':{'combat'},
 }
 VISUAL = {'district_builder','demo_block','reference_street','street_architecture','street_surfaces','city_materials','city_mesh_batch','fire_escape','parked_vehicle','building_profile','modular_street_prop','contact_shadows','minimap'}
 def groups_for(paths):

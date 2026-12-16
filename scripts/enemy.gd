@@ -13,6 +13,7 @@ const RELOAD_SECONDS := 1.7
 const MAGAZINE_SIZE := 6
 const DAMAGE := 20
 const SHOT_HEIGHT := 1.05
+const Navigation = preload("res://scripts/core/enemy_navigation.gd")
 
 var player: CharacterBody3D
 var health := MAX_HEALTH
@@ -30,6 +31,9 @@ var model: Node3D
 var body_material: StandardMaterial3D
 var flash: MeshInstance3D
 var aim_line: MeshInstance3D
+var last_seen := Vector3.ZERO
+var has_last_seen := false
+var navigation := Navigation.new()
 
 
 func _ready() -> void:
@@ -106,8 +110,22 @@ func _physics_process(delta: float) -> void:
 	var can_see := has_line_of_sight()
 	if not alerted and distance <= DETECTION_DISTANCE and can_see:
 		alerted = true
-	if not alerted or not can_see or distance > 25.0:
+	if not alerted:
 		cancel_aim()
+		move_and_slide()
+		return
+	if can_see and distance <= 25.0:
+		last_seen = player.global_position
+		has_last_seen = true
+		navigation.clear()
+	else:
+		cancel_aim()
+		if has_last_seen:
+			var direction: Vector3 = navigation.direction(self, last_seen, player)
+			velocity.x = direction.x * MOVE_SPEED
+			velocity.z = direction.z * MOVE_SPEED
+			if direction != Vector3.ZERO:
+				look_at(global_position + direction, Vector3.UP)
 		move_and_slide()
 		return
 	if not aiming:
@@ -216,6 +234,9 @@ func reset_enemy(at: Transform3D) -> void:
 	health = MAX_HEALTH
 	dead = false
 	alerted = false
+	has_last_seen = false
+	last_seen = Vector3.ZERO
+	navigation.clear()
 	velocity = Vector3.ZERO
 	cooldown = 0.0
 	reload_remaining = 0.0
@@ -237,6 +258,8 @@ func state_text() -> String:
 		return "перезаряжает"
 	if aiming:
 		return "целится — двигайся!"
+	if navigation.planned and navigation.index < navigation.path.size():
+		return "ищет у последней позиции"
 	if alerted:
 		return "насторожен"
 	return "не заметил тебя"
@@ -245,7 +268,8 @@ func state_text() -> String:
 func snapshot() -> Dictionary:
 	return {"transform": global_transform, "health": health, "dead": dead,
 		"alerted": alerted, "magazine": magazine, "cooldown": cooldown,
-		"reload_remaining": reload_remaining}
+		"reload_remaining": reload_remaining, "last_seen": last_seen,
+		"has_last_seen": has_last_seen}
 
 
 func restore(data: Dictionary) -> void:
@@ -256,6 +280,8 @@ func restore(data: Dictionary) -> void:
 	magazine = data.magazine
 	cooldown = data.cooldown
 	reload_remaining = data.reload_remaining
+	last_seen = data.get("last_seen", Vector3.ZERO)
+	has_last_seen = data.get("has_last_seen", false)
 	if dead:
 		collision_layer = 0
 		collision_mask = 0

@@ -23,7 +23,7 @@ Domains пока читают и меняют друг друга через `wo
 | Область | Ответственность / точки входа |
 |---|---|
 | [World](scripts/world.gd) | Композиция, обработка ввода, камера/HUD/эффекты, пауза окон, переходы ходов, checkpoint. UI использует его публичные методы/поля |
-| [Player](scripts/player.gd), [Car](scripts/car.gd), [Pistol](scripts/pistol.gd), [Enemy](scripts/enemy.gd) | Движение/физика, здоровье, прицел и стрельба. Визуальные модели ещё частично строятся самими акторами |
+| [Player](scripts/player.gd), [Car](scripts/car.gd), [Pistol](scripts/pistol.gd), [Enemy](scripts/enemy.gd) | Движение/физика, здоровье, прицел и стрельба. Enemy хранит последнюю увиденную позицию; локальный путь делегирует [EnemyNavigation](scripts/core/enemy_navigation.gd). Визуальные модели ещё частично строятся самими акторами |
 | [Missions](scripts/missions.gd) | `start`, `interact`, `finish`, `abandon`; доставка/захват/защита, груз, маркеры и результаты |
 | [Economy](scripts/economy.gd) | `upgrade`, `begin_operations`, `forecast`, `settle`, `next_turn`; фазы, деньги, история. Расчёт делегирует [EconomyRules](scripts/core/economy_rules.gd) |
 | [Territories](scripts/territories.gd) | `can_capture`, `plan_capture`, `claim`, `lose`, `racket_income`; владельцы, соседство, флаги |
@@ -40,6 +40,7 @@ Domains пока читают и меняют друг друга через `wo
 - Сигналы: Player `died`; Pistol `fired(origin,endpoint,hit_target)` и `feedback(message)`; Enemy `fired(origin,endpoint,hit_player)` и `defeated`; Missions `started` и `finished(message)`; Police `escaped`/`arrested`. World связывает их с checkpoint, UI и эффектами.
 - Контроллеры имеют `snapshot()/restore(data)`. В World публичные операции называются **`capture_checkpoint()/restore_checkpoint(data)`**, а не общий `snapshot()`.
 - Checkpoint — неверсионированный Dictionary в памяти. Содержит трансформы/состояние акторов, driving, missions/economy/territories/logistics/police, видимость врага, мишень, здоровье и патроны. Ключи и глубокие копии закреплены [session contracts](tests/integration/test_session_contracts.gd). Это не формат сохранения на диск.
+- Enemy snapshot дополнен `last_seen`/`has_last_seen`: прежние ключи сохранены, restore старых данных без новых полей допустим (нет памяти цели). Путь не сериализуется и после restore строится по текущим коллайдерам. EnemyNavigation использует ограниченную AStarGrid2D с capsule-проверками физики, не зависит от DistrictLayout/toolkit и не обновляет цель по скрытому игроку.
 - Порядок восстановления существенен: акторы/патроны → противник/мишень → territories → logistics → missions → economy → police → представление/пауза. Не менять его отдельно от тестов принятого провала и однократных выплат.
 
 ## Toolkit — отдельный контентный pipeline
