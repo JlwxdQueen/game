@@ -35,7 +35,7 @@ func test_focused_actor_scenes_load() -> void:
 		scene.queue_free()
 		await get_tree().process_frame
 func test_integration_labs_load_existing_systems() -> void:
-	for name in ["missions","economy","territories","logistics","police"]:
+	for name in ["missions","economy","territories","logistics","police","population_session"]:
 		var scene: Node = load("res://scenes/tests/"+name+"_lab.tscn").instantiate()
 		add_child(scene)
 		await get_tree().process_frame
@@ -46,6 +46,10 @@ func test_integration_labs_load_existing_systems() -> void:
 			"territories": assert_true(scene.territory_map.visible)
 			"logistics": assert_true(scene.logistics_ui.visible)
 			"police": assert_true(scene.police.active())
+			"population_session":
+				assert_eq(scene.population_profile.car_limit, 2)
+				assert_eq(scene.population_profile.walk_limit, 2)
+				assert_false(scene.population.is_physics_processing())
 		scene.queue_free()
 		await get_tree().process_frame
 		await get_tree().process_frame

@@ -141,6 +141,11 @@ func _available(path: Dictionary, kind: String) -> bool:
 	for point: Vector3 in _context.get("protected", []):
 		if at.distance_to(point) < radius:
 			return false
+	var current: Callable = _context.get("protected_now", Callable())
+	if current.is_valid():
+		for point: Vector3 in current.call():
+			if at.distance_to(point) < radius:
+				return false
 	for other in agents[kind]:
 		if other.path.id == path.id:
 			return false

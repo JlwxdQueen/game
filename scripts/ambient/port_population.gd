@@ -1,11 +1,24 @@
 extends RefCounted
 
+const Population = preload("res://scripts/ambient/ambient_population.gd")
 const Layout = preload("res://scripts/district_layout.gd")
 const Streets = preload("res://scripts/ambient/street_routes.gd")
 const Cars = preload("res://scripts/ambient/car_routes.gd")
 const Walks = preload("res://scripts/ambient/walk_routes.gd")
 const Traffic = preload("res://scripts/toolkit/traffic_builder.gd")
 const CENTER := Vector3(Layout.ROUTE_DEFENSE.x, 0, Layout.HOME.z)
+
+
+# Shared by the isolated lab and World. An empty profile skips Toolkit planning.
+static func attach(host: Node3D, settings: Dictionary, context: Dictionary) -> Population:
+	var population := Population.new()
+	host.add_child(population)
+	var enabled: bool = settings.get("car_limit", 0) > 0 or settings.get("walk_limit", 0) > 0
+	var inputs := context.duplicate()
+	inputs.protected = [Layout.PLAYER_SPAWN, Layout.CAR_SPAWN, Layout.HOME, Layout.TARGET,
+		Layout.YARDS, Layout.DOCKS, Layout.SUPPLIER, Layout.ROUTE_DEFENSE]
+	population.configure(routes() if enabled else {}, settings, inputs)
+	return population
 
 
 static func profile() -> Dictionary:

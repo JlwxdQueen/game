@@ -1,5 +1,7 @@
 extends Node3D
 
+const PortPopulation = preload("res://scripts/ambient/port_population.gd")
+const CAR_EXITS := [Vector3(2.1, 0.15, 0), Vector3(-2.1, 0.15, 0), Vector3(0, 0.15, 3.0), Vector3(0, 0.15, -3.0)]
 const PRACTICE_RADIUS := 16.0
 const Layout = preload("res://scripts/district_layout.gd")
 const DistrictBuilder = preload("res://scripts/district_builder.gd")
@@ -19,6 +21,9 @@ const LogisticsScript = preload("res://scripts/logistics.gd")
 const LogisticsUIScript = preload("res://scripts/logistics_ui.gd")
 const PoliceScript = preload("res://scripts/police.gd")
 
+# Override before entering the tree. Ordinary sessions keep both limits at zero.
+var population_profile: Dictionary = {}
+var population: PortPopulation.Population
 var player: CharacterBody3D
 var car: CharacterBody3D
 var camera: Camera3D
@@ -123,6 +128,10 @@ func _ready() -> void:
 	logistics_ui = LogisticsUIScript.new()
 	logistics_ui.world = self
 	management_layer.add_child(logistics_ui)
+	population = PortPopulation.attach(self, population_profile, {
+		"camera": camera, "player": player, "car": car, "enemy": enemy, "patrol": police,
+		"protected_now": _population_protected_positions,
+	})
 	capture_checkpoint()
 	initial_checkpoint = checkpoint.duplicate(true)
 	refresh_simulation()
@@ -430,11 +439,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			show_notice("Подойди ближе к синей машине")
 
 
+func _population_protected_positions() -> Array[Vector3]:
+	var positions: Array[Vector3] = [target.global_position]
+	for offset in CAR_EXITS:
+		positions.append(car.global_transform * offset)
+	if is_instance_valid(missions.cargo):
+		positions.append(missions.cargo.global_position)
+	if not missions.active_id.is_empty():
+		positions.append(missions.objective_position())
+	return positions
+
+
 func exit_car() -> void:
 	if car.speed_kmh() > 5:
 		show_notice("Сначала останови машину")
 		return
-	for offset in [Vector3(2.1, 0.15, 0), Vector3(-2.1, 0.15, 0), Vector3(0, 0.15, 3.0), Vector3(0, 0.15, -3.0)]:
+	for offset in CAR_EXITS:
 		var candidate: Vector3 = car.global_position + car.global_transform.basis * offset
 		var query := PhysicsShapeQueryParameters3D.new()
 		query.shape = player.body_shape
@@ -475,6 +495,7 @@ func restore_checkpoint(data: Dictionary) -> void:
 	missions.restore(checkpoint.missions)
 	economy.restore(checkpoint.economy)
 	police.restore(checkpoint.police)
+	population.reset()
 	for effect in shot_effects:
 		effect.node.queue_free()
 	shot_effects.clear()
@@ -518,6 +539,7 @@ func set_simulation_enabled(enabled: bool) -> void:
 	enemy.set_physics_process(enabled)
 	missions.set_physics_process(enabled)
 	police.set_physics_process(enabled)
+	population.set_enabled(enabled)
 
 
 func refresh_simulation() -> void:
@@ -643,6 +665,7 @@ func next_turn() -> bool:
 	territories.planned_id = ""
 	logistics.prepare_turn()
 	police.clear_chase()
+	population.reset()
 	prepare_territory_guard()
 	for effect in shot_effects:
 		effect.node.queue_free()
