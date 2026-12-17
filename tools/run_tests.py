@@ -15,7 +15,7 @@ GROUPS = {
  'input':(['pistol','combat','missions'],['test_input_bindings','test_reload']),
  'pistol':(['pistol','combat','missions','economy','logistics','police','district'],['test_reload']),
  'combat':(['combat','missions','logistics','district'],['test_reload','test_enemy_pursuit']),
- 'driving':(['missions','police','district'],[]),
+ 'driving':(['missions','police','district'],['test_port_map_lab']),
  'missions':(['missions','economy','district'],['test_session_contracts']),
  'economy':(['economy','logistics','territories'],['test_economy','test_economy_rules','test_session_contracts']),
  'territories':(['territories','logistics','district'],['test_territories','test_session_contracts']),
@@ -46,6 +46,7 @@ def groups_for(paths):
             except ValueError: return {'all'}
         value=str(value).removeprefix('./')
         stem=Path(value).stem
+        if value in {"resources/maps/port/district.json","scenes/generated/port_district.tscn","scenes/tests/port_map_lab.tscn"}: groups.add("driving")
         if value.startswith(('scripts/toolkit/','addons/world_toolkit/','resources/toolkit/','scenes/generated/')) or stem.startswith('test_toolkit_') or value in {'dev','tools/dev.py'}: groups.add('toolkit')
         elif value in EXACT: groups.update(EXACT[value])
         elif value.startswith(('assets/','resources/','scripts/presentation/','scripts/shaders/')) or stem in VISUAL: groups.add('visual')

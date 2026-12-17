@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/testing/port_map_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://scenes/generated/port_district.tscn" id="2_port"]
+
+[node name="PortMapLab" type="Node3D"]
+script = ExtResource("1_lab")
+
+[node name="District" parent="." instance=ExtResource("2_port")]

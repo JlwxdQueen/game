@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "seed": 2003,
+  "profile": "residential",
+  "preview_environment": false,
+  "manual": [],
+  "scatter": [],
+  "bounds": [-64, -62, 128, 124],
+  "roads": [
+    {"id": "home_bend", "points": [[24, 52], [24, -4], [-24, -4]], "width": 14, "lanes": 2, "sidewalk": 3},
+    {"id": "west_fork", "points": [[-24, -56], [-24, 48]], "width": 14, "lanes": 2, "sidewalk": 3}
+  ],
+  "zones": {
+    "yard": {"kind": "courtyard", "rect": [35, 17, 20, 16]},
+    "bay": {"kind": "parking", "rect": [36, 20, 4, 8]},
+    "home": {"kind": "lot", "rect": [35, 34, 20, 20]},
+    "market": {"kind": "lot", "rect": [35, -4, 20, 20]},
+    "east": {"kind": "lot", "rect": [35, -34, 20, 20]},
+    "bend": {"kind": "lot", "rect": [-8, 6, 20, 20]},
+    "south": {"kind": "lot", "rect": [-8, 29, 20, 20]},
+    "north": {"kind": "lot", "rect": [-8, -36, 20, 20]},
+    "corner": {"kind": "lot", "rect": [-55, -14, 20, 20]},
+    "garage": {"kind": "lot", "rect": [-55, 14, 20, 20]},
+    "flats": {"kind": "lot", "rect": [-55, -42, 20, 20]}
+  },
+  "lots": [
+    {"id": "house_home", "zone": "home", "at": [45, 0, 44], "rotation": 0, "options": {"width": 18, "depth": 18, "floors": 3, "shop": "LAUNDRY"}},
+    {"id": "house_market", "zone": "market", "at": [45, 0, 6], "rotation": 0, "options": {"width": 18, "depth": 18, "floors": 4, "shop": "DELI"}},
+    {"id": "house_east", "zone": "east", "at": [45, 0, -24], "rotation": 0, "options": {"width": 18, "depth": 18, "floors": 3, "shop": "PHARMACY"}},
+    {"id": "house_bend", "zone": "bend", "at": [2, 0, 16], "rotation": 180, "options": {"width": 18, "depth": 18, "floors": 3, "shop": "RECORDS"}},
+    {"id": "house_south", "zone": "south", "at": [2, 0, 39], "rotation": 180, "options": {"width": 18, "depth": 18, "floors": 4, "shop": "PAWN"}},
+    {"id": "house_north", "zone": "north", "at": [2, 0, -26], "rotation": 180, "options": {"width": 18, "depth": 18, "floors": 3, "shop": "GROCERY"}},
+    {"id": "house_corner", "zone": "corner", "at": [-45, 0, -4], "rotation": 180, "options": {"width": 18, "depth": 18, "floors": 3, "shop": "PIZZA"}},
+    {"id": "house_garage", "zone": "garage", "at": [-45, 0, 24], "rotation": 180, "options": {"width": 18, "depth": 18, "floors": 4, "shop": "AUTO"}},
+    {"id": "house_flats", "zone": "flats", "at": [-45, 0, -32], "rotation": 180, "options": {"width": 18, "depth": 18, "floors": 3, "shop": "BAKERY"}}
+  ],
+  "placements": [
+    {"id": "yard_bench", "asset": "bench", "zone": "yard", "at": [44, 0, 30]},
+    {"id": "yard_trash_cluster", "asset": "trash_cluster", "zone": "yard", "at": [50, 0, 21]},
+    {"id": "yard_papers", "asset": "papers", "zone": "yard", "at": [44, 0, 23]}
+  ],
+  "traffic": {"parking": [{"id": "yard_car", "zone": "bay", "asset": "hatchback", "at": [38, 0, 24], "rotation": 0}]},
+  "protected": [
+    {"id": "home_lane", "rect": [17, -11, 14, 63]},
+    {"id": "bend", "rect": [-31, -11, 62, 14]},
+    {"id": "fork", "rect": [-31, -56, 14, 104]}
+  ]
+}

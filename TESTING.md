@@ -72,6 +72,7 @@ Watcher наблюдает также `dev`, `test` и `.cfg` плагинов. 
 | `scenes/demo/city_block.tscn` | Квартал, материалы, свет, наполнение. Не создаёт World, Player, Economy, Missions или Police. WASD двигает только камеру, Shift ускоряет, 1/2/3 — готовые ракурсы |
 | `scenes/tests/pistol_lab.tscn` | Игрок, пистолет, мишень, стена; ЛКМ/R/Backspace. Без экономики и миссий |
 | `scenes/tests/combat_lab.tscn` | Те же акторы плюс реальный противник; без экономики и миссий |
+| [port_map_lab.tscn](scenes/tests/port_map_lab.tscn) | F6, WASD, пробел, Backspace. Налево у излома, затем любой выход. `./test --suite driving` проверяет экспорт, камеру, освещение, обе поездки и сброс в движении. |
 | `scenes/tests/driving_lab.tscn` | Реальная машина сразу под управлением, WASD/ручник/Backspace. Посадка/выход проверяются интеграционными сценариями основной игры |
 | `scenes/tests/missions_lab.tscn` | Основная сессия с начатой доставкой |
 | `scenes/tests/economy_lab.tscn` | Основная сессия в планировании |
