@@ -72,7 +72,10 @@ static func build(graph: Dictionary, ids: Array) -> Dictionary:
 				for point in arc:
 					distance += points[-1].distance_to(point)
 					points.append(point)
-			zones.append({"junction": before.key, "enter": enter, "exit": distance})
+			zones.append({
+				"junction": before.key, "enter": enter, "exit": distance,
+				"exit_point": lane.start, "outgoing": lane.forward,
+			})
 		distance += lane.start.distance_to(lane.end)
 		points.append(lane.end)
 	return {"id": "|".join(ids), "kind": "car", "points": points, "junctions": zones, "loop": false}
