@@ -43,6 +43,10 @@ func plan(cars: Array, clear_segment := Callable()) -> Dictionary:
 		var zone := _next_zone(car)
 		var ahead := _free_distance(car, cars, step.position, step.tangent)
 		if zone.is_empty():
+			# After the last turn, the next stop line lies across the circuit seam.
+			if car.path.get("loop", false) and not car.path.junctions.is_empty():
+				var next_stop: float = car.path.length - step.distance + car.path.junctions[0].enter - HALF
+				ahead = minf(ahead, maxf(0, next_stop))
 			limits[car.id] = ahead
 			continue
 		var key: String = zone.junction

@@ -92,3 +92,24 @@ static func _turn(a: Vector3, incoming: Vector3, b: Vector3, outgoing: Vector3) 
 		arc.append(a + radius * (incoming * sin(angle) + outgoing * (1 - cos(angle))))
 	arc.append(b)
 	return arc
+
+
+# Repeat the opening lane after the last turn, then join its two halves
+# away from the junction. Distances stay relative to the new starting point.
+static func circuit(graph: Dictionary, ids: Array) -> Dictionary:
+	if ids.size() < 5 or ids.slice(0, 2) != ids.slice(-2):
+		return {}
+	var path := build(graph, ids)
+	if path.is_empty():
+		return {}
+	var points: PackedVector3Array = path.points
+	var shift := points[0].distance_to(points[-1]) * 0.5
+	points[0] = points[0].lerp(points[-1], 0.5)
+	points[-1] = points[0]
+	for zone in path.junctions:
+		zone.enter -= shift
+		zone.exit -= shift
+	path.points = points
+	path.loop = true
+	path.length = path.junctions[-1].exit + points[-2].distance_to(points[-1])
+	return path

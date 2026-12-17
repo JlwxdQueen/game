@@ -5,7 +5,8 @@ const RESOLUTION := 0.5
 var _query := PhysicsShapeQueryParameters3D.new()
 
 
-func _init() -> void:
+func _init(excluded: Array[RID] = []) -> void:
+	_query.exclude = excluded
 	var shape := CapsuleShape3D.new()
 	shape.radius = Routes.RADIUS
 	shape.height = 1.85

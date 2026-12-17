@@ -9,7 +9,8 @@ const BOX := SIZE + Vector3(MARGIN * 2, 0, MARGIN * 2)
 var _query := PhysicsShapeQueryParameters3D.new()
 
 
-func _init() -> void:
+func _init(excluded: Array[RID] = []) -> void:
+	_query.exclude = excluded
 	var shape := BoxShape3D.new()
 	shape.size = BOX
 	_query.shape = shape
