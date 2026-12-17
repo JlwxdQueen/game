@@ -1,0 +1,38 @@
+{
+  "map_id": "port",
+  "territories": [
+    {"id": "01", "title": "Домашний двор", "initial_owner": "player"},
+    {"id": "02", "title": "Восточные дворы", "initial_owner": "yard_crew"},
+    {"id": "03", "title": "Старые лавки", "initial_owner": "yard_crew"},
+    {"id": "04", "title": "Гаражи", "initial_owner": "yard_crew"},
+    {"id": "05", "title": "Рынок", "initial_owner": ""},
+    {"id": "06", "title": "Чайнатаун", "initial_owner": "arcade"},
+    {"id": "07", "title": "Торговая улица", "initial_owner": "arcade"},
+    {"id": "08", "title": "Гостиницы", "initial_owner": "arcade"},
+    {"id": "09", "title": "Заводы", "initial_owner": ""},
+    {"id": "10", "title": "Депо", "initial_owner": "north_line"},
+    {"id": "11", "title": "Северные дома", "initial_owner": "north_line"},
+    {"id": "12", "title": "Набережная", "initial_owner": "north_line"},
+    {"id": "13", "title": "Нефтепирс", "initial_owner": ""},
+    {"id": "14", "title": "Терминал", "initial_owner": "dockers"},
+    {"id": "15", "title": "Причалы", "initial_owner": "dockers"},
+    {"id": "16", "title": "Склады", "initial_owner": "dockers"}
+  ],
+  "edges": [
+    ["01", "02"], ["01", "03"], ["01", "04"],
+    ["02", "05"], ["02", "09"],
+    ["03", "04"], ["03", "05"], ["03", "07"], ["03", "16"],
+    ["04", "13"],
+    ["05", "06"], ["05", "07"], ["05", "09"],
+    ["06", "08"], ["06", "10"],
+    ["07", "08"], ["07", "16"],
+    ["08", "11"], ["08", "12"],
+    ["09", "10"],
+    ["10", "11"],
+    ["11", "12"],
+    ["12", "15"],
+    ["13", "14"],
+    ["14", "15"], ["14", "16"],
+    ["15", "16"]
+  ]
+}
