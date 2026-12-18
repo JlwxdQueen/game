@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/presentation/curb_model.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="Body"]
+size = Vector3(0.62, 1.28, 0.49)
+
+[node name="HeraldBox" type="StaticBody3D"]
+
+[node name="Model" type="MeshInstance3D" parent="."]
+script = ExtResource("1")
+model_path = "res://assets/models/curb/herald_box.obj"
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.64, 0)
+shape = SubResource("Body")

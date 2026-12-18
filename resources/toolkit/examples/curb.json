@@ -1,0 +1,34 @@
+{
+  "version":1,"profile":"residential","seed":2002,
+  "bounds":[-60,-50,120,100],"preview_focus":[0,0,-1],
+  "roads":[{"id":"street","points":[[-60,0],[60,0]],"width":12,"lanes":2,"sidewalk":3}],
+  "zones":{
+    "row":{"kind":"lot","rect":[-42,-34,84,25]},
+    "north":{"kind":"parking","rect":[-25,-5.95,50,2.5],"y":0.025,"allow_road":true},
+    "walk":{"kind":"sidewalk","rect":[-24,-9,48,3],"y":0.14},
+    "near":{"kind":"sidewalk","rect":[-24,6,48,3],"y":0.14},
+    "south":{"kind":"parking","rect":[-25,3.45,50,2.5],"y":0.025,"allow_road":true}
+  },
+  "lots":[{"id":"corner","zone":"row","asset":"terrace_barber","at":[0,0,-21]}],
+  "scatter":[],
+  "placements":[
+    {"id":"west","asset":"twin_lantern","zone":"walk","at":[-11,0.14,-6.47],"rotation":0},
+    {"id":"slot","asset":"collection_box","zone":"walk","at":[-8.6,0.14,-6.46],"rotation":-5},
+    {"id":"post","asset":"no_parking","zone":"walk","at":[2.7,0.14,-6.46],"rotation":15},
+    {"id":"red","asset":"plug_hydrant","zone":"walk","at":[0.22,0.14,-6.45],"rotation":0},
+    {"id":"paper","asset":"dispatch_box","zone":"walk","at":[-7,0.14,-8.56],"rotation":0},
+    {"id":"daily","asset":"herald_box","zone":"walk","at":[-6.1,0.14,-8.56],"rotation":0},
+    {"id":"basket","asset":"litter_basket","zone":"walk","at":[-4.77,0.14,-8.55],"rotation":0},
+    {"id":"east","asset":"twin_lantern","zone":"walk","at":[12,0.14,-6.46],"rotation":0},
+    {"id":"limit","asset":"speed_30","zone":"near","at":[9,0.14,6.45],"rotation":-42},
+    {"id":"bin","asset":"litter_basket","zone":"near","at":[7.72,0.14,6.45],"rotation":0},
+    {"id":"southwest","asset":"twin_lantern","zone":"near","at":[-2.75,0.14,6.46],"rotation":0},
+    {"id":"water","asset":"plug_hydrant","zone":"near","at":[-12.5,0.14,6.46],"rotation":180}
+  ],
+  "traffic":{"parking":[
+    {"id":"cab","zone":"north","asset":"yellow_cab","at":[-4,0.025,-4.7],"rotation":90},
+    {"id":"courier","zone":"north","asset":"step_van","at":[7,0.025,-4.7],"rotation":90,"options":{"paint":"c9c4af"}},
+    {"id":"utility","zone":"south","asset":"utility_suv","at":[-8,0.025,4.7],"rotation":-90,"options":{"paint":"465c6a"}},
+    {"id":"contractor","zone":"south","asset":"work_pickup","at":[2,0.025,4.7],"rotation":-90,"options":{"paint":"954c40"}}
+  ]}
+}
