@@ -9,16 +9,6 @@ const BODIES = {
 	PICKUP: Vector3(2.04, 1.81, 5.52),
 	STEP_VAN: Vector3(2.22, 2.82, 6.16),
 }
-const TRIM = Color("29312f")
-const GLASS = Color("334449")
-const STEEL = Color("777c73")
-const IVORY = Color("cec6a6")
-
-
-enum Tile { WINDSHIELD, WINDOW, HOOD, ROOF, DOOR, CHECKER, RIBS, FREIGHT }
-const ATLAS = preload("res://assets/textures/fleet_panels.png")
-static var panel_material: StandardMaterial3D
-var panels := SurfaceTool.new()
 
 
 func build(model: int, width: float, length: float) -> void:
@@ -29,12 +19,7 @@ func build(model: int, width: float, length: float) -> void:
 	var nose := -end + 0.06
 	var tail := end - 0.06
 	var deck := 0.61 if model == PICKUP else belt
-	var lower := _ring(w - 0.06, 0.32, nose, tail)
-	var waist := _ring(w, deck - 0.14, nose, tail)
-	var upper := _ring(w - 0.06, deck, nose + 0.06, tail - 0.06)
-	_join(lower, waist)
-	_join(waist, upper)
-	_cap(upper)
+	_body(w, nose, tail, deck)
 	match model:
 		CAB:
 			_cabin(0.86, belt, -1.42, 1.61, 0.69, 1.49, -0.65, 0.94, [0.12])
@@ -57,11 +42,7 @@ func build(model: int, width: float, length: float) -> void:
 		STEP_VAN:
 			_delivery()
 	var hood_end := {CAB:-1.42, SUV:-1.35, PICKUP:-1.53, STEP_VAN:-2.61}
-	var hood_width := w-0.18
-	var y := belt+0.009
-	var back: float = hood_end[model]
-	_panel(Tile.HOOD, Vector3(hood_width,y,back),Vector3(-hood_width,y,back),
-		Vector3(-hood_width,y,nose+0.14),Vector3(hood_width,y,nose+0.14))
+	_hood(w, belt, nose, hood_end[model])
 	if model == CAB:
 		_top(Tile.ROOF, 0.79, belt+0.009, 1.62, tail-0.14)
 	for side in [-1,1]:
@@ -92,73 +73,6 @@ func build(model: int, width: float, length: float) -> void:
 	box(Vector3(0.76,0.18,0.08), Vector3(0,belt-0.18,nose), "rubber", TRIM)
 
 
-# Clockwise from front left, with clipped corners for the hood and glass.
-func _ring(w: float, y: float, front: float, rear: float) -> Array:
-	var c := 0.13
-	return [
-		Vector3(-w+c,y,front), Vector3(w-c,y,front),
-		Vector3(w,y,front+c), Vector3(w,y,rear-c),
-		Vector3(w-c,y,rear), Vector3(-w+c,y,rear),
-		Vector3(-w,y,rear-c), Vector3(-w,y,front+c)
-	]
-
-
-func _join(bottom: Array, top: Array, windows := false) -> void:
-	for i in 8:
-		var j := (i+1)%8
-		if windows and i in [2,6]:
-			continue # Side panes are split at the door posts.
-		var glass := windows and i%2 == 0
-		if glass:
-			_panel(Tile.WINDSHIELD if i == 0 else Tile.WINDOW, bottom[i],bottom[j],top[j],top[i])
-		else:
-			quad([bottom[i],bottom[j],top[j],top[i]], "car_paint", paint)
-
-
-func _cap(ring: Array) -> void:
-	for indices in [[0,1,2,7],[7,2,3,6],[6,3,4,5]]:
-		quad([ring[indices[0]],ring[indices[1]],ring[indices[2]],ring[indices[3]]], "car_paint", paint)
-
-
-func _cabin(w: float, y: float, front: float, rear: float, r: float, h: float, start: float, finish: float, posts: Array) -> void:
-	var rim := _ring(r,h,start,finish)
-	var base := _ring(w,y,front,rear)
-	_join(base,rim,true)
-	for side in [-1,1]:
-		var cuts := [front+0.13] + posts + [rear-0.13]
-		var tops := [start+0.13] + posts + [finish-0.13]
-		for i in range(cuts.size()-1):
-			var a := Vector3(side*w,y,cuts[i])
-			var b := Vector3(side*w,y,cuts[i+1])
-			var c := Vector3(side*r,h,tops[i+1])
-			var d := Vector3(side*r,h,tops[i])
-			if side > 0:
-				_panel(Tile.WINDOW,a,b,c,d)
-			else:
-				_panel(Tile.WINDOW,b,a,d,c)
-	var roof := _ring(r-0.055,h+0.04,start+0.04,finish-0.04)
-	_join(rim,roof)
-	_cap(roof)
-	_top(Tile.ROOF, r-0.1, h+0.048, start+0.09, finish-0.09)
-
-
-# Straight sidewalls need no intermediate rings.
-func _wheel(at: Vector3) -> void:
-	for hub in [false,true]:
-		var mesh := MeshInstance3D.new()
-		var cylinder := CylinderMesh.new()
-		cylinder.radial_segments = 12
-		cylinder.rings = 0
-		cylinder.top_radius = 0.18 if hub else 0.33
-		cylinder.bottom_radius = cylinder.top_radius
-		cylinder.height = 0.025 if hub else 0.18
-		mesh.mesh = cylinder
-		mesh.position = at + Vector3(signf(at.x) * (0.105 if hub else 0),0,0)
-		mesh.rotation.z = PI / 2
-		mesh.material_override = Materials.get_material("metal" if hub else "rubber", STEEL if hub else TRIM)
-		parent.add_child(mesh)
-
-
 func _bed() -> void:
 	box(Vector3(1.78,0.06,2.11), Vector3(0,0.64,1.48), "rubber", TRIM)
 	for side in [-1,1]:
@@ -184,41 +98,3 @@ func _delivery() -> void:
 		box(Vector3(0.65,0.10,0.54), Vector3(0,2.87,z), "metal", STEEL)
 	_panel(Tile.RIBS, Vector3(0.85,1.1,3.03),Vector3(-0.85,1.1,3.03),Vector3(-0.85,2.68,3.03),Vector3(0.85,2.68,3.03))
 	box(Vector3(1.78,1.64,0.05), Vector3(0,1.89,3.0), "metal", STEEL)
-
-
-func _top(tile: int, w: float, y: float, front: float, rear: float, tint := Color.WHITE) -> void:
-	_panel(tile, Vector3(-w,y,front),Vector3(w,y,front),Vector3(w,y,rear),Vector3(-w,y,rear), tint)
-
-
-func _side(tile: int, x: float, low: float, high: float, front: float, rear: float) -> void:
-	var a := front if x > 0 else rear
-	var b := rear if x > 0 else front
-	_panel(tile, Vector3(x,low,a),Vector3(x,low,b),Vector3(x,high,b),Vector3(x,high,a))
-
-
-# Eight 256x128 tiles with an eight-pixel gutter. Vertex tint keeps all
-# vehicle liveries on one material without changing the shared CityMaterials.
-func _panel(tile: int, a: Vector3, b: Vector3, c: Vector3, d: Vector3, tint := Color.WHITE) -> void:
-	var origin := Vector2(tile%2*256+8,floori(tile/2.0)*128+8)
-	var uv := [Vector2(0,112),Vector2(240,112),Vector2(240,0),Vector2.ZERO]
-	if tile > Tile.WINDOW and tint == Color.WHITE:
-		tint = paint
-	for i in [0,1,2,0,2,3]:
-		panels.set_color(tint)
-		panels.set_uv((origin+uv[i])/512.0)
-		panels.add_vertex([a,b,c,d][i])
-
-
-func _finish_panels() -> void:
-	if not panel_material:
-		panel_material = Materials.get_material("car_paint", Color.WHITE).duplicate()
-		panel_material.albedo_texture = ATLAS
-		panel_material.uv1_triplanar = false
-		panel_material.uv1_scale = Vector3.ONE
-		panel_material.vertex_color_use_as_albedo = true
-		panel_material.vertex_color_is_srgb = true
-	panels.generate_normals()
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = panels.commit()
-	mesh.material_override = panel_material
-	parent.add_child(mesh)

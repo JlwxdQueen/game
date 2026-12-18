@@ -55,6 +55,9 @@ func _bounds(root: Node3D) -> AABB:
 func test_moving_sedan_keeps_visual_dimensions_without_static_groups_or_body() -> void:
 	var view := View.new()
 	add_child_autofree(view)
+	await get_tree().process_frame
+	assert_eq(view.get_child_count(), 1)
+	assert_true(view.get_child(0).mesh is ArrayMesh)
 	assert_false(view.is_class("CollisionObject3D"))
 	assert_eq(view.find_children("*", "CollisionObject3D", true, false).size(), 0)
 	assert_false(view.is_processing_input())

@@ -56,3 +56,29 @@ func test_fleet_fits_parking_envelopes_and_uses_one_body_per_car() -> void:
 		assert_almost_eq(bounds.position.y, 0.0, 0.001, id)
 		assert_true(bounds.size.z > size.z * 0.95 and bounds.size.y > size.y * 0.95, id)
 		assert_between(triangles, 1, 850, id)
+
+
+func test_batch_preserves_painted_panels_and_trim_on_every_vehicle() -> void:
+	var factory = preload("res://scripts/toolkit/asset_factory.gd")
+	var batch = preload("res://scripts/city_mesh_batch.gd")
+	var library := Library.new()
+	library.scan()
+	var root := Node3D.new()
+	add_child_autofree(root)
+	for entry in library.list_assets("vehicles"):
+		var host: Node3D = factory.create(root, entry)
+		var car: StaticBody3D = host.get_child(0)
+		var parts: Array[MeshInstance3D] = []
+		parts.assign(car.find_children("*", "MeshInstance3D", true, false))
+		var vertices := 0
+		for part in parts:
+			vertices += part.mesh.get_faces().size()
+		batch.merge(car, parts)
+		var mesh: ArrayMesh = car.get_node("BatchedDecoration").mesh
+		assert_eq(mesh.get_faces().size(), vertices, entry.id)
+		assert_between(mesh.get_surface_count(), 1, 8, entry.id)
+		var atlas := false
+		for i in mesh.get_surface_count():
+			if mesh.surface_get_material(i).albedo_texture == preload("res://assets/textures/fleet_panels.png"):
+				atlas = true
+		assert_true(atlas, entry.id)

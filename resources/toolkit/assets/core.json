@@ -203,7 +203,7 @@
     ],
     "collision": true,
     "materials": [
-      "paint"
+      "paint", "car_paint", "rubber", "metal", "plain", "fleet_panels"
     ],
     "path": "res://scenes/props/parked_vehicle.tscn",
     "model": 0
@@ -222,7 +222,7 @@
     ],
     "collision": true,
     "materials": [
-      "paint"
+      "paint", "car_paint", "rubber", "metal", "plain", "fleet_panels"
     ],
     "path": "res://scenes/props/parked_vehicle.tscn",
     "model": 1
@@ -241,7 +241,7 @@
     ],
     "collision": true,
     "materials": [
-      "paint"
+      "paint", "car_paint", "rubber", "metal", "plain", "fleet_panels"
     ],
     "path": "res://scenes/props/parked_vehicle.tscn",
     "model": 2
@@ -260,7 +260,7 @@
     ],
     "collision": true,
     "materials": [
-      "paint"
+      "paint", "car_paint", "rubber", "metal", "plain", "fleet_panels"
     ],
     "path": "res://scenes/props/parked_vehicle.tscn",
     "model": 3
