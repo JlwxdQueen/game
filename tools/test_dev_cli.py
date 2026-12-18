@@ -13,8 +13,8 @@ class ToolkitCLI(unittest.TestCase):
         return result
     def test_asset_catalog_uses_existing_vehicle_scenes(self):
         result=self.invoke('assets','vehicles')
-        self.assertEqual(len(result['assets']),4)
-        self.assertEqual({a['model'] for a in result['assets']},{0,1,2,3})
+        self.assertEqual(len(result['assets']),8)
+        self.assertEqual({a['model'] for a in result['assets']},set(range(8)))
     def test_missing_and_malformed_configs_return_compact_errors(self):
         self.invoke('validate','res://.toolkit-cache/does-not-exist.json',expected=1)
         (ROOT/'.toolkit-cache').mkdir(exist_ok=True)

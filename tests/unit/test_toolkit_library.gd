@@ -5,7 +5,7 @@ func test_existing_assets_resolve_and_return_copies() -> void:
 	library.scan()
 	assert_eq(library.errors.size(), 0, str(library.errors))
 	assert_eq(library.list_assets("buildings").size(), 11)
-	assert_eq(library.list_assets("vehicles").size(), 4)
+	assert_eq(library.list_assets("vehicles").size(), 8)
 	var assets := library.list_assets()
 	assets[0].size[0] = 999
 	assert_ne(library.entries[assets[0].id].size[0], 999.0)
@@ -23,3 +23,36 @@ func test_invalid_or_duplicate_registration_is_rejected() -> void:
 	entry.path = "res://resources/buildings/red_corner.tres"
 	assert_false(library.register(entry))
 	assert_false(library.register({"id":"unknown_recipe","category":"street","kind":"recipe","recipe":"absent","size":[1,1,1],"zones":["courtyard"],"collision":false,"materials":[]}))
+
+
+func test_fleet_fits_parking_envelopes_and_uses_one_body_per_car() -> void:
+	var factory = preload("res://scripts/toolkit/asset_factory.gd")
+	var library := Library.new()
+	library.scan()
+	for id in ["yellow_cab", "utility_suv", "work_pickup", "step_van"]:
+		var entry: Dictionary = library.entries[id]
+		var root := Node3D.new()
+		add_child_autofree(root)
+		var host: Node3D = factory.create(root, entry)
+		var car: StaticBody3D = host.get_child(0)
+		assert_eq(car.paint, Color(entry.paint))
+		assert_true(car.is_in_group("parked_vehicle"))
+		var shapes := car.find_children("*","CollisionShape3D",true,false)
+		assert_eq(shapes.size(), 1)
+		var shape: CollisionShape3D = shapes[0]
+		var size := Vector3(entry.size[0],entry.size[1],entry.size[2])
+		var envelope := AABB(Vector3(-size.x/2,0,-size.z/2),size).grow(0.001)
+		assert_true(envelope.encloses(shape.transform * shape.shape.get_debug_mesh().get_aabb()), id)
+		var bounds := AABB(Vector3.UP * 0.5, Vector3.ZERO)
+		var triangles := 0
+		var textured := false
+		for child in car.find_children("*","MeshInstance3D",true,false):
+			bounds = bounds.merge(child.transform * child.mesh.get_aabb())
+			triangles += child.mesh.get_faces().size() / 3
+			if child.material_override.albedo_texture == preload("res://assets/textures/fleet_panels.png"):
+				textured = true
+		assert_true(textured, id)
+		assert_true(envelope.encloses(bounds), id)
+		assert_almost_eq(bounds.position.y, 0.0, 0.001, id)
+		assert_true(bounds.size.z > size.z * 0.95 and bounds.size.y > size.y * 0.95, id)
+		assert_between(triangles, 1, 850, id)

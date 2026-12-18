@@ -1,0 +1,6 @@
+[
+  {"id": "yellow_cab", "category": "vehicles", "kind": "scene", "path": "res://scenes/props/parked_vehicle.tscn", "model": 4, "size": [2.18, 1.87, 5.5], "zones": ["parking"], "collision": true, "materials": ["car_paint", "rubber", "metal", "glass", "plain", "fleet_panels"], "paint": "e7a325"},
+  {"id": "utility_suv", "category": "vehicles", "kind": "scene", "path": "res://scenes/props/parked_vehicle.tscn", "model": 5, "size": [2.22, 1.94, 4.92], "zones": ["parking"], "collision": true, "materials": ["car_paint", "rubber", "metal", "glass", "plain", "fleet_panels"], "paint": "465c6a"},
+  {"id": "work_pickup", "category": "vehicles", "kind": "scene", "path": "res://scenes/props/parked_vehicle.tscn", "model": 6, "size": [2.26, 1.85, 5.68], "zones": ["parking"], "collision": true, "materials": ["car_paint", "rubber", "metal", "glass", "plain", "fleet_panels"], "paint": "954c40"},
+  {"id": "step_van", "category": "vehicles", "kind": "scene", "path": "res://scenes/props/parked_vehicle.tscn", "model": 7, "size": [2.44, 2.95, 6.32], "zones": ["parking"], "collision": true, "materials": ["car_paint", "rubber", "metal", "glass", "plain", "fleet_panels"], "paint": "c9c4af"}
+]

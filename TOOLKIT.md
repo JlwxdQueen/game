@@ -26,7 +26,7 @@ Python 3.9+ (stdlib), установленный Godot 4.8; `GODOT_BIN` пере
 
 [assets/*.json](resources/toolkit/assets) автоматически регистрируются по алфавиту. Запись: уникальный `id`, `category`, `kind`, габарит `size:[x,y,z]`, разрешённые `zones`, `collision`, `materials`; у scene/profile — project `path`. Обычная новая модель добавляется PackedScene-регистрацией, без новой recipe в коде.
 
-Категории: buildings, architecture, roads, vehicles, street, industrial, port, vegetation, signage, decals, materials. Растительность пока без ассетов. Есть семь building profiles, три составных жилых здания, склад, четыре модели статичных авто, архитектурные сцены, существующие рецепты props, материалы и шаблон дороги. Точный список получать `./dev assets`, а не считать документы каталогом идентификаторов.
+Категории: buildings, architecture, roads, vehicles, street, industrial, port, vegetation, signage, decals, materials. Растительность пока без ассетов. Есть семь building profiles, три составных жилых здания, склад, восемь моделей статичных авто, архитектурные сцены, существующие рецепты props, материалы и шаблон дороги. Точный список получать `./dev assets`, а не считать документы каталогом идентификаторов.
 
 [Жилой ряд](resources/toolkit/examples/residential_courts.json) · [Сцена F6](scenes/generated/residential_courts.tscn) · [Каталог](resources/toolkit/assets/residential.json). В `lots` задавать `asset` явно. Фасад направлен по +Z, точка привязки в центре участка на земле. Для этих PackedScene размеры и этажность фиксированы. Параметры профиля `width/depth/height/floors` отклоняются, чтобы границы размещения совпадали с моделью. Случайный выбор старого профиля residential сохранён.
 
@@ -41,6 +41,29 @@ Python 3.9+ (stdlib), установленный Godot 4.8; `GODOT_BIN` пере
 Замер 18.12.2026 через Godot 4.8 Forward+ Metal на M4 при 1280×800. На тех же местах для сравнения стояли corner_deli, brown_walkup и red_corner по 21×19 м в четыре этажа. В центральном кадре счётчики RenderingServer изменились с 406 до 518 вызовов отрисовки и с 92 224 до 75 630 примитивов. Оба замера около 16,67 мс за кадр при синхронизации, запас GPU не измерялся. Вся сцена после сборки содержит 174 узла, 47 мешей, 57 материалов и 14 коллайдеров против 338/51/46/6. Перед массовым размещением проверить нагрузку на реальной карте.
 
 [Рабочий пример квартала](resources/toolkit/examples/residential.json): `seed`, `bounds`, `profile`, `roads`, `zones`, `lots`/`placements`, `scatter`, `protected`, `traffic`, `budgets`. Координаты `[x,y,z]`, rect `[x,z,width,depth]`, rotation — градусы по Y, scale — равномерный. Менять копию конфигурации и новый output, прежде чем заменять утверждённый контент.
+
+## Уличный транспорт начала 2000-х
+
+[Каталог](resources/toolkit/assets/fleet.json) · [Пример парковки](resources/toolkit/examples/fleet.json) · [Сцена F6](scenes/generated/fleet.tscn) · [До](docs/references/fleet-before.png) · [После](docs/references/fleet-after.png)
+
+| asset | Визуальный ориентир | Отличительные детали | Треугольники после сборки |
+|---|---|---|---:|
+| yellow_cab | Ford Crown Victoria | Длинный багажник, плафон и шашечки | 778 |
+| utility_suv | Ford Explorer | Высокая крыша, люк, рейлинги и поперечины | 696 |
+| work_pickup | Ford F-150 | Короткая кабина, открытая платформа и инструментальный ящик | 654 |
+| step_van | Американский развозной фургон | Высокая кабина, ребристая крыша, вентиляция и задняя роллета | 738 |
+
+Оригинальные стилизации без логотипов. В `traffic.parking` указывать зону `parking`, центр на поверхности и поворот вокруг Y в градусах. Нос направлен по −Z. Каталог учитывает зеркала и бамперы, единственный BoxShape3D охватывает корпус. Цвет по умолчанию задаёт запись каталога, переопределение через `options.paint`. Модели 0–3 сохранены. [Атлас 512×512](assets/textures/fleet_panels.png) использует проектные car_paint, metal, window и нарисованные детали. Отражения на стёклах запечены.
+
+Повторить сборку и проверку из корня проекта с существующей папкой `.toolkit-cache`.
+
+```sh
+./dev build res://resources/toolkit/examples/fleet.json res://scenes/generated/fleet.tscn
+./dev validate-scene res://scenes/generated/fleet.tscn
+./dev capture res://scenes/generated/fleet.tscn res://.toolkit-cache/after.png
+```
+
+Контрольный кадр использует sedan, van, wagon и hatchback на местах cab, courier, utility и contractor соответственно. Фасад, дорога, свет и камера одинаковые. Вся сцена до и после содержит 79 узлов, 20 мешей и 8 коллайдеров. Число материалов снизилось с 41 до 39. На Apple M4, Metal Forward+, после 40 кадров счётчик Godot показал 267 и 237 вызовов отрисовки соответственно. Измерена одна улица без трафика. Частота кадров в полном районе не проверялась.
 
 ## API по подсистемам
 
