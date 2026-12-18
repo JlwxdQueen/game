@@ -4,7 +4,7 @@ func test_existing_assets_resolve_and_return_copies() -> void:
 	var library := Library.new()
 	library.scan()
 	assert_eq(library.errors.size(), 0, str(library.errors))
-	assert_eq(library.list_assets("buildings").size(), 8)
+	assert_eq(library.list_assets("buildings").size(), 11)
 	assert_eq(library.list_assets("vehicles").size(), 4)
 	var assets := library.list_assets()
 	assets[0].size[0] = 999

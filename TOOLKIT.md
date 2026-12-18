@@ -26,7 +26,19 @@ Python 3.9+ (stdlib), установленный Godot 4.8; `GODOT_BIN` пере
 
 [assets/*.json](resources/toolkit/assets) автоматически регистрируются по алфавиту. Запись: уникальный `id`, `category`, `kind`, габарит `size:[x,y,z]`, разрешённые `zones`, `collision`, `materials`; у scene/profile — project `path`. Обычная новая модель добавляется PackedScene-регистрацией, без новой recipe в коде.
 
-Категории: buildings, architecture, roads, vehicles, street, industrial, port, vegetation, signage, decals, materials. Растительность пока без ассетов. Есть семь building profiles, склад, четыре модели статичных авто, архитектурные сцены, существующие рецепты props, материалы и шаблон дороги. Точный список получать `./dev assets`, а не считать документы каталогом идентификаторов.
+Категории: buildings, architecture, roads, vehicles, street, industrial, port, vegetation, signage, decals, materials. Растительность пока без ассетов. Есть семь building profiles, три составных жилых здания, склад, четыре модели статичных авто, архитектурные сцены, существующие рецепты props, материалы и шаблон дороги. Точный список получать `./dev assets`, а не считать документы каталогом идентификаторов.
+
+[Жилой ряд](resources/toolkit/examples/residential_courts.json) · [Сцена F6](scenes/generated/residential_courts.tscn) · [Каталог](resources/toolkit/assets/residential.json). В `lots` задавать `asset` явно. Фасад направлен по +Z, точка привязки в центре участка на земле. Для этих PackedScene размеры и этажность фиксированы. Параметры профиля `width/depth/height/floors` отклоняются, чтобы границы размещения совпадали с моделью. Случайный выбор старого профиля residential сохранён.
+
+| asset | Участок X×Z, м | Особенности |
+|---|---|---|
+| `terrace_barber` | 24×22 | Парикмахерская, два отступа жилых этажей, выход на террасу |
+| `garden_court` | 26×22 | П-образный двор, 3/4/5 этажей, между ограждениями 4,8 м |
+| `bridge_flats` | 26×22 | Сдвинутые корпуса, двухэтажная галерея с просветом 5,6 м |
+
+Для повторной сборки выполнить `./dev build res://resources/toolkit/examples/residential_courts.json res://scenes/generated/residential_courts.tscn`. Точка `preview_focus` по умолчанию [0,0,-13]. Для соседних фасадов заменить X на −26 или 27, для крыш сместить Z к −29. Планировщик резервирует весь прямоугольник, включая пустоты. Физические коллайдеры разделены по корпусам. Скамьи, мелкий декор и лестницы визуальные. Сцена без игровой сессии.
+
+Замер 18.12.2026 через Godot 4.8 Forward+ Metal на M4 при 1280×800. На тех же местах для сравнения стояли corner_deli, brown_walkup и red_corner по 21×19 м в четыре этажа. В центральном кадре счётчики RenderingServer изменились с 406 до 518 вызовов отрисовки и с 92 224 до 75 630 примитивов. Оба замера около 16,67 мс за кадр при синхронизации, запас GPU не измерялся. Вся сцена после сборки содержит 174 узла, 47 мешей, 57 материалов и 14 коллайдеров против 338/51/46/6. Перед массовым размещением проверить нагрузку на реальной карте.
 
 [Рабочий пример квартала](resources/toolkit/examples/residential.json): `seed`, `bounds`, `profile`, `roads`, `zones`, `lots`/`placements`, `scatter`, `protected`, `traffic`, `budgets`. Координаты `[x,y,z]`, rect `[x,z,width,depth]`, rotation — градусы по Y, scale — равномерный. Менять копию конфигурации и новый output, прежде чем заменять утверждённый контент.
 

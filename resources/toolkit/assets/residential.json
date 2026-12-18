@@ -1,0 +1,20 @@
+[
+  {
+    "id": "garden_court", "category": "buildings", "kind": "scene",
+    "size": [26, 19, 22], "zones": ["lot"], "collision": true,
+    "materials": ["brick", "stone", "roof", "metal", "window", "door"],
+    "path": "res://scenes/buildings/garden_court.tscn"
+  },
+  {
+    "id": "terrace_barber", "category": "buildings", "kind": "scene",
+    "size": [24, 17, 22], "zones": ["lot"], "collision": true,
+    "materials": ["brick_alt", "stone", "roof", "metal", "window", "door", "barber", "awning_red"],
+    "path": "res://scenes/buildings/terrace_barber.tscn"
+  },
+  {
+    "id": "bridge_flats", "category": "buildings", "kind": "scene",
+    "size": [26, 16, 22], "zones": ["lot"], "collision": true,
+    "materials": ["brick", "brick_alt", "stone", "roof", "metal", "window", "door"],
+    "path": "res://scenes/buildings/bridge_flats.tscn"
+  }
+]

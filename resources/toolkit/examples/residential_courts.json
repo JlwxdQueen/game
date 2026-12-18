@@ -1,0 +1,18 @@
+{
+  "version": 1, "profile": "residential", "seed": 2003,
+  "bounds": [-75,-80,150,112], "preview_focus": [0,0,-13],
+  "roads": [{"id":"street","points":[[-75,0],[75,0]],"width":12,"lanes":2,"sidewalk":3}],
+  "zones": {
+    "row":{"kind":"lot","rect":[-42,-34,84,25]},
+    "curb":{"kind":"parking","rect":[-42,-5.9,84,2.4],"y":0.025,"allow_road":true}
+  },
+  "lots": [
+    {"id":"west","zone":"row","asset":"terrace_barber","at":[-26,0,-21]},
+    {"id":"center","zone":"row","asset":"garden_court","at":[0,0,-21]},
+    {"id":"east","zone":"row","asset":"bridge_flats","at":[27,0,-21]}
+  ],
+  "traffic":{"parking":[
+    {"id":"wagon","zone":"curb","asset":"wagon","at":[-18,0.025,-4.7],"rotation":90},
+    {"id":"sedan","zone":"curb","asset":"sedan","at":[9,0.025,-4.7],"rotation":90,"options":{"paint":"784f42"}}
+  ]}
+}

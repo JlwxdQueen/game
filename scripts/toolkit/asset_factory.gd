@@ -20,6 +20,8 @@ static func check(entry: Dictionary, options: Dictionary) -> Array:
 		if options.has(key) and not options[key] is bool: errors.append("Boolean option required: " + key)
 	if options.has("count") and (int(options.count) < 0 or int(options.count) > 500): errors.append("count must be 0..500")
 	if not errors.is_empty(): return errors
+	if entry.kind == "scene" and entry.category == "buildings" and (options.has("width") or options.has("depth") or options.has("height") or options.has("floors")):
+		errors.append("Fixed building scene: use uniform placement scale instead of profile dimensions")
 	if entry.kind == "profile" or entry.get("recipe","") == "warehouse":
 		var size := building_size(entry,options) if entry.kind == "profile" else Vector3(float(options.get("width",18)),float(options.get("height",6)),float(options.get("depth",16)))
 		if size.x < 6 or size.x > 60 or size.z < 6 or size.z > 60 or size.y < 2.8 or size.y > 30 or int(options.get("floors",3)) < 1 or int(options.get("floors",3)) > 6:
