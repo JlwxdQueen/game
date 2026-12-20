@@ -50,7 +50,7 @@ func register(entry: Variant, source: String = "API") -> bool:
 		if (entry.kind == "scene" and not resource is PackedScene) or (entry.kind == "profile" and not resource is Profile):
 			errors.append(id + ": resource type does not match asset kind")
 			return false
-	if entry.kind == "recipe" and not entry.get("recipe","") in ["trash_cluster","bench","food_cart","papers","crate","container","shopfront","warehouse"]:
+	if entry.kind == "recipe" and not entry.get("recipe","") in ["yard","storefront","planting","street_finish","trash_cluster","bench","food_cart","papers","crate","container","shopfront","warehouse"]:
 		errors.append(id + ": unknown recipe; register a PackedScene for a new model")
 		return false
 	entries[id] = entry.duplicate(true)

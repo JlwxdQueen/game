@@ -1,5 +1,6 @@
 @tool
 extends RefCounted
+const Curb = preload("res://scripts/toolkit/curb.gd")
 const Primitive = preload("res://scripts/presentation/primitive_factory.gd")
 const Materials = preload("res://scripts/city_materials.gd")
 
@@ -59,10 +60,11 @@ static func plan(roads: Array) -> Dictionary:
 
 static func box(parent: Node3D, title: String, area: Rect2, y: float, thickness: float, kind: String, tint: Color, solid: bool = false) -> Node3D:
 	var node := Primitive.block(parent,title,Vector3(area.size.x,thickness,area.size.y),Vector3(area.get_center().x,y,area.get_center().y),tint,solid)
+	node.set_meta("road_part",title)
 	Materials.apply(node,kind,tint)
 	return node
 
-static func build(parent: Node3D, network: Dictionary) -> void:
+static func build(parent: Node3D, network: Dictionary, street_seed := 2003) -> void:
 	var painted: Array[Rect2] = []
 	var surfaces: Array = []
 	for segment in network.segments: surfaces.append({"id":segment.id,"rect":rect(segment)})
@@ -79,39 +81,89 @@ static func build(parent: Node3D, network: Dictionary) -> void:
 			var node := box(parent,"Road",piece,0.015,0.02,"asphalt",Color("a0a5a6"))
 			node.set_meta("road_id",surface.id)
 			painted.append(piece)
-	for segment: Dictionary in network.segments:
+	# Reserve the edge bands first. At a junction the two pavements share a
+	# corner, so both concrete fills must respect the same reserved regions.
+	var reserved := painted.duplicate()
+	var walks: Array[Rect2] = []
+	var junctions: Array[Rect2] = []
+	for crossing in network.crossings:
+		var size := Vector2(crossing.width_x,crossing.width_z)
+		var area := Rect2(Vector2(crossing.at[0],crossing.at[1])-size/2,size)
+		if not junctions.has(area): junctions.append(area)
+	var arcs: Array[Vector2] = []
+	for area in junctions:
+		for x in [-1,1]:
+			for z in [-1,1]:
+				var sign2 := Vector2(x,z)
+				var corner := area.get_center()+area.size*sign2*.5
+				var sample := corner+sign2*(Curb.RADIUS-.001)
+				var arms := 0
+				for road in network.segments:
+					if road.sidewalk >= Curb.RADIUS and rect(road,road.sidewalk).has_point(sample) and rect(road).intersects(area):
+						arms |= 1 if road.a[0] == road.b[0] else 2
+				if arms != 3 or arcs.has(corner): continue
+				arcs.append(corner)
+				var patch := Rect2(corner,sign2*Curb.RADIUS).abs()
+				reserved.append(patch)
+				box(parent,"Apron",patch,.015,.02,"asphalt",Color.WHITE)
+				Curb.run(parent,corner,Vector2(x,0),Vector2(0,z),0,Curb.RADIUS,false,true)
+	for segment in network.segments:
 		var vertical: bool = segment.a[0] == segment.b[0]
-		var length: float = absf(segment.b[1]-segment.a[1]) if vertical else absf(segment.b[0]-segment.a[0])
 		var axis := Vector2.DOWN if vertical else Vector2.RIGHT
-		var start := Vector2(minf(segment.a[0],segment.b[0]),minf(segment.a[1],segment.b[1]))
-		for step in range(ceili(length / 2.0)):
-			var distance := minf(2.0,length-step*2)
-			var center := start + axis * (step*2 + distance*0.5)
-			var crossing := false
-			for other: Dictionary in network.segments:
-				if other.id != segment.id and rect(other).grow(0.5).has_point(center): crossing = true
-			if crossing: continue
-			if step % 4 == 0:
+		var normal := Vector2.RIGHT if vertical else Vector2.DOWN
+		for area in uncovered(rect(segment),junctions):
+			var length := area.size.dot(axis)
+			var start := area.get_center()-axis*length/2
+			var half := float(segment.width)/2
+			var depth := float(segment.sidewalk)
+			var trims := {-1:Vector2(0,length),1:Vector2(0,length)}
+			for direction: int in [-1,1]:
+				var tip := area.get_center()+axis*direction*length/2
+				if not junctions.any(func(j): return j.has_point(tip+axis*direction*.01)): continue
+				var forward: Vector2 = -axis*direction
+				if length >= 8:
+					crosswalk(parent,tip,forward,normal,half)
+				if depth <= 0: continue
+				for side: int in [-1,1]:
+					var n: Vector2 = normal*side
+					var corner := tip+n*half
+					var skip := Curb.RADIUS if arcs.has(corner) else 0.0
+					if length >= 8 and depth >= .9:
+						if skip == 0: Curb.run(parent,corner,forward,n,.9,Curb.WIDTH)
+						Curb.run(parent,corner+forward*.9,forward,n,2.8,.9,true)
+						reserved.append(Rect2(corner,forward*3.7+n*.9).abs())
+						skip = 3.7
+					if direction == -1: trims[side].x = skip
+					else: trims[side].y = length-skip
+					if length >= 12 and side == direction:
+						Curb.grate(parent,corner+forward*4.6-n*.26,axis,normal,.025)
+			var key := absi(hash([street_seed,segment.id,start]))
+			preload("res://scripts/toolkit/street_finish.gd").wear(parent,start,axis,normal,length,half,depth,key)
+			if length > 16:
+				box(parent,"Manhole",Rect2(start+axis*length*.43+normal*.83-Vector2.ONE*.42,Vector2.ONE*.84),.03,.006,"manhole",Color.WHITE)
+			for distance in range(5, floori(length)-4,8):
 				for boundary in range(1,int(segment.lanes)):
-					var offset: float = -segment.width/2+boundary*segment.width/segment.lanes
-					var mark := center+(Vector2.RIGHT if vertical else Vector2.DOWN)*offset
-					var mark_size := Vector2(.13,1.8) if vertical else Vector2(1.8,.13)
-					box(parent,"LaneDash",Rect2(mark-mark_size/2,mark_size),.032,.006,"paint",Color("d7c58c") if boundary == ceili(segment.lanes/2.0) else Color("cdd2c8"))
+					var offset: float = -half+boundary*segment.width/segment.lanes
+					var mark := start+axis*distance+normal*offset
+					var size := axis*1.8+normal*.13
+					box(parent,"LaneDash",Rect2(mark-size/2,size),.032,.006,"paint",Color("d7c58c") if boundary == ceili(segment.lanes/2.0) else Color("cdd2c8"))
+			if depth <= 0: continue
 			for side in [-1,1]:
-				var normal := Vector2.RIGHT if vertical else Vector2.DOWN
-				var s: float = segment.sidewalk
-				if s <= 0: continue
-				var c: Vector2 = center + normal * side * (segment.width/2 + s/2)
-				var size := Vector2(s,distance) if vertical else Vector2(distance,s)
-				var area := Rect2(c-size/2,size)
-				var blocked := false
-				for other: Dictionary in network.segments:
-					if other.id != segment.id and rect(other).grow(.05).intersects(area): blocked = true
-				if blocked: continue
-				box(parent,"Sidewalk",area,.07,.14,"concrete",Color("999b90"))
-				var curb: Vector2 = center + normal*side*(segment.width/2+.1)
-				var curb_size := Vector2(.2,distance) if vertical else Vector2(distance,.2)
-				box(parent,"Curb",Rect2(curb-curb_size/2,curb_size),.07,.14,"stone",Color("9c9787"))
+				var n: Vector2 = normal*side
+				var edge := start+n*half
+				walks.append(Rect2(edge,axis*length+n*depth).abs())
+				var lo: float = trims[side].x
+				var hi: float = trims[side].y
+				var width := minf(depth,Curb.WIDTH)
+				if hi > lo:
+					Curb.run(parent,edge+axis*lo,axis,n,hi-lo,width)
+					reserved.append(Rect2(edge+axis*lo,axis*(hi-lo)+n*width).abs())
+	for area in junctions:
+		close_unused_edges(parent,area,network.segments,walks,reserved)
+	for walk in walks:
+		for piece in uncovered(walk,reserved):
+			box(parent,"Sidewalk",piece,.07,.14,"concrete",Color.WHITE)
+			reserved.append(piece)
 	for crossing: Dictionary in network.crossings:
 		var c := Vector2(crossing.at[0],crossing.at[1])
 		if network.segments.any(func(s): return s.get("furniture",false) and (s.id == crossing.vertical or s.id == crossing.horizontal)):
@@ -122,12 +174,52 @@ static func build(parent: Node3D, network: Dictionary) -> void:
 			street.world = host
 			street.intersection()
 			host.position = Vector3(c.x+48,.14,c.y-40)
-		for side in [-1,1]:
-			for stripe in range(-3,4):
-				var at := c + Vector2(stripe*1.35,side*(crossing.width_z/2+1.6))
-				box(parent,"Crosswalk",Rect2(at-Vector2(.42,1.1),Vector2(.84,2.2)),.035,.006,"paint",Color("cdd2c8"))
-				at = c + Vector2(side*(crossing.width_x/2+1.6),stripe*1.35)
-				box(parent,"Crosswalk",Rect2(at-Vector2(1.1,.42),Vector2(2.2,.84)),.035,.006,"paint",Color("cdd2c8"))
+
+# T-junctions and right-angle turns still need the pavement on the
+# untravelled sides of the central asphalt rectangle.
+static func close_unused_edges(parent: Node3D, area: Rect2, segments: Array, walks: Array, reserved: Array) -> void:
+	var depths := {}
+	for normal in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+		var probe: Vector2 = area.get_center()+normal*(area.size*.5+Vector2.ONE*.002)
+		var depth := 0.0
+		for road in segments:
+			var surface := rect(road)
+			if surface.has_point(probe):
+				depth = 0.0
+				break
+			if surface.has_point(area.get_center()) and (road.a[0] == road.b[0]) == (normal.x != 0):
+				depth = maxf(depth,road.sidewalk)
+		depths[normal] = depth
+	for normal: Vector2 in depths:
+		var depth: float = depths[normal]
+		if depth <= 0: continue
+		var axis := Vector2(absf(normal.y),absf(normal.x))
+		var start := area.get_center()+(normal-axis)*area.size*.5
+		var span := axis.dot(area.size)
+		var width := minf(depth,Curb.WIDTH)
+		Curb.run(parent,start,axis,normal,span,width)
+		reserved.append(Rect2(start,axis*span+normal*width).abs())
+		walks.append(Rect2(start-axis*depths[-axis],axis*(span+depths[-axis]+depths[axis])+normal*depth).abs())
+
+static func uncovered(area: Rect2, blockers: Array) -> Array[Rect2]:
+	var pieces: Array[Rect2] = [area]
+	for block in blockers:
+		if not area.intersects(block): continue
+		var next: Array[Rect2] = []
+		for part in pieces: next.append_array(subtract(part,block))
+		pieces = next
+	return pieces
+
+static func crosswalk(parent: Node3D, tip: Vector2, forward: Vector2, normal: Vector2, half: float) -> void:
+	var count := maxi(3,roundi((2*half-.8)/1.2))
+	var pitch := (2*half-.8)/count
+	var size := forward.abs()*2.2+normal*pitch*.54
+	for i in count:
+		var at := tip+forward*2.3+normal*((i+.5)*pitch-half+.4)
+		box(parent,"Crosswalk",Rect2(at-size/2,size),.032,.006,"paint",Color("c4c2b6"))
+	var right := Vector2(-forward.y,forward.x)
+	size = forward.abs()*.32+normal*(half-.4)
+	box(parent,"StopLine",Rect2(tip+forward*4+right*half*.5-size/2,size),.032,.006,"paint",Color("c4c2b6"))
 
 # Rectangle union without coplanar faces at junctions (prevents z-fighting).
 static func subtract(area: Rect2, cutter: Rect2) -> Array[Rect2]:
