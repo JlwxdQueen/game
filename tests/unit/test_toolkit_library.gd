@@ -56,3 +56,69 @@ func test_fleet_fits_parking_envelopes_and_uses_one_body_per_car() -> void:
 		assert_almost_eq(bounds.position.y, 0.0, 0.001, id)
 		assert_true(bounds.size.z > size.z * 0.95 and bounds.size.y > size.y * 0.95, id)
 		assert_between(triangles, 1, 850, id)
+
+
+func test_batch_preserves_painted_panels_and_trim_on_every_vehicle() -> void:
+	var factory = preload("res://scripts/toolkit/asset_factory.gd")
+	var batch = preload("res://scripts/city_mesh_batch.gd")
+	var library := Library.new()
+	library.scan()
+	var root := Node3D.new()
+	add_child_autofree(root)
+	for entry in library.list_assets("vehicles"):
+		var host: Node3D = factory.create(root, entry)
+		var car: StaticBody3D = host.get_child(0)
+		var parts: Array[MeshInstance3D] = []
+		parts.assign(car.find_children("*", "MeshInstance3D", true, false))
+		var vertices := 0
+		for part in parts:
+			vertices += part.mesh.get_faces().size()
+		batch.merge(car, parts)
+		var mesh: ArrayMesh = car.get_node("BatchedDecoration").mesh
+		assert_eq(mesh.get_faces().size(), vertices, entry.id)
+		assert_between(mesh.get_surface_count(), 1, 8, entry.id)
+		var atlas := false
+		for i in mesh.get_surface_count():
+			if mesh.surface_get_material(i).albedo_texture == preload("res://assets/textures/fleet_panels.png"):
+				atlas = true
+		assert_true(atlas, entry.id)
+
+func test_streetscape_catalog_geometry_and_collision_metadata() -> void:
+	var factory = preload("res://scripts/toolkit/asset_factory.gd")
+	var library := Library.new()
+	library.scan()
+	var entries: Array = JSON.parse_string(FileAccess.get_file_as_string("res://resources/toolkit/assets/streetscape.json"))
+	var root := Node3D.new()
+	add_child_autofree(root)
+	for entry in entries:
+		var asset: Node3D = factory.create(root,library.entries[entry.id])
+		var shapes := asset.find_children("*","CollisionShape3D",true,false)
+		assert_eq(not shapes.is_empty(),entry.collision,entry.id)
+		var extent := Vector3(entry.size[0],entry.size[1],entry.size[2])
+		var envelope := AABB(Vector3(-extent.x/2,0,-extent.z/2),extent).grow(.001)
+		for shape in shapes:
+			assert_true(envelope.encloses(shape.global_transform*shape.shape.get_debug_mesh().get_aabb()),entry.id)
+		var parts := asset.find_children("*","MeshInstance3D",true,false)
+		assert_gt(parts.size(),0,entry.id)
+		var triangles := 0
+		for part in parts: triangles += part.mesh.get_faces().size()/3
+		assert_between(triangles,1,1000,entry.id)
+		asset.free()
+	assert_false(factory.check(library.entries.red_corner,{"storefront":"missing"}).is_empty())
+
+func test_planting_seed_controls_canopy_and_preserves_material() -> void:
+	var factory = preload("res://scripts/toolkit/asset_factory.gd")
+	var library := Library.new()
+	library.scan()
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var crowns: Array = []
+	for seed_value in [18,18,19]:
+		var tree: Node3D = factory.create(root,library.entries.plane_tree,{"seed":seed_value})
+		for part in tree.find_children("*","MeshInstance3D",true,false):
+			if part.material_override is StandardMaterial3D and part.material_override.albedo_texture == preload("res://assets/textures/street_foliage.png"):
+				crowns.append(part)
+	assert_eq(crowns.size(),3)
+	assert_eq(crowns[0].mesh.get_faces(),crowns[1].mesh.get_faces())
+	assert_true(crowns[1].mesh.get_faces() != crowns[2].mesh.get_faces())
+	assert_same(crowns[0].material_override,crowns[2].material_override)

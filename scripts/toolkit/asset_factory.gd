@@ -1,4 +1,5 @@
 extends RefCounted
+const Shops = preload("res://scripts/toolkit/storefronts.gd")
 const Host = preload("res://scripts/toolkit/build_host.gd")
 const Builder = preload("res://scripts/district_builder.gd")
 const Architecture = preload("res://scripts/street_architecture.gd")
@@ -22,6 +23,7 @@ static func check(entry: Dictionary, options: Dictionary) -> Array:
 	if not errors.is_empty(): return errors
 	if entry.kind == "scene" and entry.category == "buildings" and (options.has("width") or options.has("depth") or options.has("height") or options.has("floors")):
 		errors.append("Fixed building scene: use uniform placement scale instead of profile dimensions")
+	if options.has("storefront") and not Shops.TYPES.has(options.storefront): errors.append("Unknown storefront")
 	if entry.kind == "profile" or entry.get("recipe","") == "warehouse":
 		var size := building_size(entry,options) if entry.kind == "profile" else Vector3(float(options.get("width",18)),float(options.get("height",6)),float(options.get("depth",16)))
 		if size.x < 6 or size.x > 60 or size.z < 6 or size.z > 60 or size.y < 2.8 or size.y > 30 or int(options.get("floors",3)) < 1 or int(options.get("floors",3)) > 6:
@@ -61,7 +63,11 @@ static func create(parent: Node3D, entry: Dictionary, options: Dictionary = {}) 
 			architecture.silhouette(building,size,profile.cornice)
 			if options.get("escape",true): architecture.escape(building,size,profile)
 		if options.get("roof",true): architecture.roof(building,size,profile.roof_layout)
-		if options.has("shop") and not str(options.shop).is_empty():
+		if options.has("storefront"):
+			street.target = building
+			var module := Shops.create(street,options.storefront,Vector3(-size.x/2-.12,0,0),-PI/2)
+			module.scale.x = minf(1.0,(size.z-1)/9.8)
+		elif options.has("shop") and not str(options.shop).is_empty():
 			street.target = building
 			var shop := street.shopfront(Vector3(-size.x/2-.06,0,0),-PI/2,str(options.shop),Color(options.get("shop_color","415465")),bool(options.get("shutter",false)))
 			shop.scale.x = minf(1.0,(size.z-1)/9.8)
@@ -80,6 +86,10 @@ static func create(parent: Node3D, entry: Dictionary, options: Dictionary = {}) 
 		host.add_child(instance)
 	elif entry.kind == "recipe":
 		match str(entry.recipe):
+			"storefront": Shops.create(street,entry.id,Vector3(0,0,-1.1))
+			"yard": preload("res://scripts/toolkit/yard.gd").create(street,entry.id,Vector3(entry.size[0],entry.size[1],entry.size[2]))
+			"planting": preload("res://scripts/toolkit/planting.gd").create(street,entry.id)
+			"street_finish": preload("res://scripts/toolkit/street_finish.gd").create(host,entry.id,Vector2(entry.size[0],entry.size[2]))
 			"warehouse":
 				var size := Vector3(float(options.get("width",18)),float(options.get("height",6)),float(options.get("depth",16)))
 				var builder := Builder.new()

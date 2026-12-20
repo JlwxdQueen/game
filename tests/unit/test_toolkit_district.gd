@@ -41,3 +41,23 @@ func test_malformed_and_overlapping_config_returns_errors() -> void:
 	data.lots[1].at = data.lots[0].at.duplicate()
 	data.lots[1].zone = data.lots[0].zone
 	assert_false(Toolkit.plan(data).ok)
+
+func test_streetscape_plan_keeps_traffic_and_protected_access() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://resources/toolkit/examples/streetscape.json"))
+	var plan := Toolkit.plan(data)
+	assert_true(plan.ok,str(plan.errors))
+	assert_eq_deep(plan,Toolkit.plan(data))
+	assert_eq(plan.traffic.lanes.size(),4)
+	var scene := Toolkit.build(self,data,plan)
+	autofree(scene)
+	var report := preload("res://scripts/toolkit/world_validator.gd").inspect(scene)
+	assert_true(report.ok,str(report.errors))
+	assert_not_null(scene.get_node("Generated/market_tree"))
+	assert_true(scene.get_node("Generated/yellow_cab").find_children("ContactOcclusion*","MeshInstance3D",true,false).size()>0)
+	data.placements.append({"id":"blocked","asset":"garage","zone":"west_court","at":[-35,0,-25]})
+	assert_false(Toolkit.plan(data).ok)
+	data.placements.pop_back()
+	for item in data.placements:
+		if item.id == "stop": item.at[2] = -21.7
+	var blocked := Toolkit.plan(data)
+	assert_true(blocked.errors.any(func(e): return "laundry_entry" in e.message))

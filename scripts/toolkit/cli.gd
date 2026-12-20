@@ -26,11 +26,13 @@ func run() -> void:
 	quit(0 if result.get("ok",false) else 1)
 
 func execute(args: PackedStringArray) -> Dictionary:
-	if args.is_empty(): return fail("Usage: ./dev assets|roads|asset|scatter|traffic|plan|validate|build|validate-scene|capture ...")
+	if args.is_empty(): return fail("Usage: ./dev assets|roads|asset|scatter|traffic|plan|validate|build|validate-scene|capture|showcase ...")
 	var library := Library.new()
 	library.scan()
 	if not library.errors.is_empty(): return {"ok":false,"errors":library.errors}
 	if args[0] == "assets": return {"ok":true,"errors":[],"categories":Library.CATEGORIES,"assets":library.list_assets(args[1] if args.size()>1 else "")}
+	if args[0] == "showcase":
+		return await preload("res://scripts/toolkit/showcase_audit.gd").new().run(root, library, args.slice(1))
 	if args.size() < 2: return fail("Command requires a config or scene path")
 	if args[0] in ["validate-scene","capture"]:
 		if not ResourceLoader.exists(args[1]): return fail("Scene not found: "+args[1])

@@ -1,0 +1,17 @@
+{
+  "version":1,"profile":"residential","seed":2002,
+  "bounds":[-60,-50,120,100],"preview_focus":[0,0,-1],
+  "roads":[{"id":"street","points":[[-60,0],[60,0]],"width":12,"lanes":2,"sidewalk":3}],
+  "zones":{
+    "row":{"kind":"lot","rect":[-42,-34,84,25]},
+    "north":{"kind":"parking","rect":[-25,-5.95,50,2.5],"y":0.025,"allow_road":true},
+    "south":{"kind":"parking","rect":[-25,3.45,50,2.5],"y":0.025,"allow_road":true}
+  },
+  "lots":[{"id":"corner","zone":"row","asset":"terrace_barber","at":[0,0,-21]}],
+  "traffic":{"parking":[
+    {"id":"sedan","zone":"north","asset":"sedan","at":[-4,0.025,-4.7],"rotation":90},
+    {"id":"van","zone":"north","asset":"van","at":[7,0.025,-4.7],"rotation":90,"options":{"paint":"c9c4af"}},
+    {"id":"wagon","zone":"south","asset":"wagon","at":[-8,0.025,4.7],"rotation":-90,"options":{"paint":"465c6a"}},
+    {"id":"hatchback","zone":"south","asset":"hatchback","at":[2,0.025,4.7],"rotation":-90,"options":{"paint":"954c40"}}
+  ]}
+}

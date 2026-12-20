@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="970" viewBox="0 0 1160 970" font-family="Arial, sans-serif">
+<title>Портовый округ — стартовые владения и соседство для захвата</title>
+<rect width="1160" height="970" fill="#102535"/>
+<path fill="#202c34" stroke="#43606c" stroke-width="3" d="M75 0H1160V735L1010 837 800 831 740 930 565 920 561 818 485 818 480 884 289 842 323 742 151 675 196 510 48 376Z"/>
+<g fill="#f3f5ef"><text x="44" y="58" font-weight="bold" font-size="33">Портовый округ</text><text x="1116" y="55" font-size="21" text-anchor="end">Стартовые владения  /  Связи для захвата</text></g>
+<text x="45" y="103" font-size="23" font-weight="bold" fill="#71edc6">● Игрок</text>
+<text x="198" y="103" font-size="23" font-weight="bold" fill="#ff987e">● «Дворовые»</text>
+<text x="435" y="103" font-size="23" font-weight="bold" fill="#ffda7c">● «Аркада»</text>
+<text x="645" y="103" font-size="23" font-weight="bold" fill="#b9acff">● «Северная линия»</text>
+<text x="946" y="103" font-size="23" font-weight="bold" fill="#84ceff">● «Докеры»</text>
+<g stroke="#889aa3" stroke-width="5">
+<line x1="952" y1="646" x2="1032" y2="482"/>
+<line x1="952" y1="646" x2="751" y2="593"/>
+<line x1="952" y1="646" x2="840" y2="763"/>
+<line x1="1032" y1="482" x2="818" y2="455"/>
+<line x1="1032" y1="482" x2="964" y2="263"/>
+<line x1="751" y1="593" x2="840" y2="763"/>
+<line x1="751" y1="593" x2="818" y2="455"/>
+<line x1="751" y1="593" x2="534" y2="494"/>
+<line x1="751" y1="593" x2="542" y2="630"/>
+<line x1="840" y1="763" x2="655" y2="843"/>
+<line x1="818" y1="455" x2="671" y2="344"/>
+<line x1="818" y1="455" x2="534" y2="494"/>
+<line x1="818" y1="455" x2="964" y2="263"/>
+<line x1="671" y1="344" x2="452" y2="332"/>
+<line x1="671" y1="344" x2="693" y2="179"/>
+<line x1="534" y1="494" x2="452" y2="332"/>
+<line x1="534" y1="494" x2="542" y2="630"/>
+<line x1="452" y1="332" x2="363" y2="172"/>
+<line x1="452" y1="332" x2="185" y2="321"/>
+<line x1="964" y1="263" x2="693" y2="179"/>
+<line x1="693" y1="179" x2="363" y2="172"/>
+<line x1="363" y1="172" x2="185" y2="321"/>
+<line x1="185" y1="321" x2="272" y2="595"/>
+<line x1="655" y1="843" x2="422" y2="753"/>
+<line x1="422" y1="753" x2="272" y2="595"/>
+<line x1="422" y1="753" x2="542" y2="630"/>
+<line x1="272" y1="595" x2="542" y2="630"/>
+</g>
+<g id="t1" transform="translate(952 646)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#71edc6" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">01</text><text y="20" font-size="19">Домашний двор</text></g>
+<g id="t2" transform="translate(1032 482)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ff987e" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">02</text><text y="20" font-size="19">Восточные дворы</text></g>
+<g id="t3" transform="translate(751 593)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ff987e" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">03</text><text y="20" font-size="19">Старые лавки</text></g>
+<g id="t4" transform="translate(840 763)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ff987e" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">04</text><text y="20" font-size="19">Гаражи</text></g>
+<g id="t5" transform="translate(818 455)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ff987e" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">05</text><text y="20" font-size="19">Рынок</text></g>
+<g id="t6" transform="translate(671 344)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ffda7c" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">06</text><text y="20" font-size="19">Чайнатаун</text></g>
+<g id="t7" transform="translate(534 494)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ffda7c" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">07</text><text y="20" font-size="19">Торговая улица</text></g>
+<g id="t8" transform="translate(452 332)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ffda7c" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">08</text><text y="20" font-size="19">Гостиницы</text></g>
+<g id="t9" transform="translate(964 263)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#ffda7c" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">09</text><text y="20" font-size="19">Заводы</text></g>
+<g id="t10" transform="translate(693 179)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#b9acff" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">10</text><text y="20" font-size="19">Депо</text></g>
+<g id="t11" transform="translate(363 172)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#b9acff" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">11</text><text y="20" font-size="19">Северные дома</text></g>
+<g id="t12" transform="translate(185 321)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#b9acff" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">12</text><text y="20" font-size="19">Набережная</text></g>
+<g id="t13" transform="translate(655 843)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#b9acff" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">13</text><text y="20" font-size="19">Нефтепирс</text></g>
+<g id="t14" transform="translate(422 753)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#84ceff" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">14</text><text y="20" font-size="19">Терминал</text></g>
+<g id="t15" transform="translate(272 595)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#84ceff" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">15</text><text y="20" font-size="19">Причалы</text></g>
+<g id="t16" transform="translate(542 630)" text-anchor="middle" fill="#101c27" font-weight="bold">
+<rect x="-96" y="-35" width="192" height="70" rx="14" fill="#84ceff" stroke="#14212a" stroke-width="4"/>
+<text y="-5" font-size="22">16</text><text y="20" font-size="19">Склады</text></g>
+<text x="44" y="935" fill="#a9c5d6" font-size="20">Схема без масштаба  ·  Север сверху</text>
+</svg>

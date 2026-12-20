@@ -139,7 +139,7 @@ static func build(parent: Node, data: Dictionary, description: Dictionary) -> No
 	var generated: Node3D = scene.get_node("Generated")
 	var bounds: Array = data.get("bounds",[-64,-64,128,128])
 	Roads.box(generated,"Ground",Rect2(bounds[0],bounds[1],bounds[2],bounds[3]),-.3,.6,"concrete",Color("777c79"),true)
-	Roads.build(generated,description.network)
+	Roads.build(generated,description.network,description.seed)
 	var library := Library.new()
 	library.scan()
 	for item: Dictionary in description.placements:
@@ -149,6 +149,7 @@ static func build(parent: Node, data: Dictionary, description: Dictionary) -> No
 		node.rotation.y = deg_to_rad(float(item.get("rotation",0)))
 		node.scale = Vector3.ONE*float(item.get("scale",1))
 		node.set_meta("placement",item.duplicate(true))
+		preload("res://scripts/toolkit/street_finish.gd").ground_asset(node,library.entries[item.asset],data.zones[item.zone])
 	if data.get("preview_environment",true):
 		preload("res://scripts/presentation/city_environment.gd").build(scene)
 		var camera := Camera3D.new()
