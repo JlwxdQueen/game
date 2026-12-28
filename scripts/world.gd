@@ -1,7 +1,11 @@
 extends Node3D
 
 const PortPopulation = preload("res://scripts/ambient/port_population.gd")
-const CAR_EXITS := [Vector3(2.1, 0.15, 0), Vector3(-2.1, 0.15, 0), Vector3(0, 0.15, 3.0), Vector3(0, 0.15, -3.0)]
+const VehicleTransfer = preload("res://scripts/core/vehicle_transfer.gd")
+const InputBindings = preload("res://scripts/core/input_bindings.gd")
+const CameraFollow = preload("res://scripts/presentation/camera_follow.gd")
+const CameraSettings = preload("res://scripts/presentation/camera_settings.gd")
+const CAR_EXITS := VehicleTransfer.CAR_EXITS
 const PRACTICE_RADIUS := 16.0
 const Layout = preload("res://scripts/district_layout.gd")
 const DistrictBuilder = preload("res://scripts/district_builder.gd")
@@ -62,6 +66,9 @@ var paused := false
 var notice := ""
 var notice_time := 0.0
 var camera_position := Vector3.ZERO
+var camera_follow := CameraFollow.new()
+var camera_settings: CameraSettings
+var _camera_driving := false
 
 
 func _ready() -> void:
@@ -86,7 +93,7 @@ func _ready() -> void:
 	enemy.position = Layout.YARDS + Vector3.UP * 0.1
 	var contact_shadows := preload("res://scripts/contact_shadows.gd").new()
 	add_child(contact_shadows)
-	contact_shadows.follow(car, Vector2(2.6, 4.8), 0.42)
+	contact_shadows.follow(car, Vector2(2.6, 6.2), 0.42)
 	contact_shadows.follow(player, Vector2(0.95, 0.85), 0.32)
 	contact_shadows.follow(enemy, Vector2(0.95, 0.85), 0.32)
 	enemy.player = player
@@ -98,8 +105,13 @@ func _ready() -> void:
 	add_child(camera)
 	camera.current = true
 	player.camera = camera
-	camera_position = player.position
-	update_camera(1.0)
+	player.screen_relative_movement = true
+	process_physics_priority = 1
+	_reset_camera()
+	camera_settings = CameraSettings.new()
+	camera_settings.follow = camera_follow
+	add_child(camera_settings)
+	camera_settings.closed.connect(_close_camera_settings)
 	territories = TerritoriesScript.new()
 	add_child(territories)
 	missions = MissionsScript.new()
@@ -261,14 +273,33 @@ func build_hud() -> void:
 	death_panel.visible = false
 
 
+func _camera_running() -> bool:
+	return not paused and not player.dead and not arrested and not management_ui.visible and not territory_map.visible and not logistics_ui.visible and not camera_settings.active
+
+
+func _physics_process(delta: float) -> void:
+	if not _camera_running() or not player.is_physics_processing():
+		return
+	if _camera_driving != car.occupied:
+		camera_follow.set_actor_driving(car.occupied)
+		_camera_driving = car.occupied
+	if car.occupied:
+		var forward: Vector3 = -car.global_basis.z
+		var actual: Vector3 = car.get_real_velocity()
+		camera_follow.advance_drive(Vector2(forward.x, forward.z), Vector2(actual.x, actual.z), car.is_on_wall(), delta)
+	else:
+		camera_follow.advance_walk(delta)
+	_place_camera()
+
+
 func _process(delta: float) -> void:
-	if not paused and not player.dead and not arrested and not management_ui.visible and not territory_map.visible and not logistics_ui.visible:
+	if _camera_running():
 		update_camera(delta)
 		notice_time = maxf(0, notice_time - delta)
 		target.tick(delta)
 		update_shot_effects(delta)
 		crosshair.hit_remaining = maxf(0.0, crosshair.hit_remaining - delta)
-	crosshair.visible = not paused and not player.dead and not arrested and not car.occupied and not management_ui.visible and not territory_map.visible and not logistics_ui.visible
+	crosshair.visible = _camera_running() and not car.occupied
 	crosshair.queue_redraw()
 	Input.mouse_mode = Input.MOUSE_MODE_HIDDEN if crosshair.visible else Input.MOUSE_MODE_VISIBLE
 	death_panel.visible = player.dead or arrested
@@ -297,27 +328,48 @@ func _process(delta: float) -> void:
 	else:
 		status_label.text = "ПЕШКОМ  ·  Игрок — жёлтая стрелка на карте"
 		help_label.text = "WASD · Shift — бег · Мышь — прицел · ЛКМ — огонь\nE — машина · R — перезарядка · V — обзор карты"
+	help_label.text += "\nC — %s %.0f° · H — авто lead %s · K — настройки" % [camera_follow.mode_name(), rad_to_deg(camera_follow.yaw), "on" if camera_follow.lead_enabled else "off"]
 	if player.dead or arrested:
 		hint_label.text = ""
-	elif paused:
+	elif paused or camera_settings.active:
 		hint_label.text = "ПАУЗА · Esc — продолжить"
 	elif notice_time > 0:
 		hint_label.text = notice
 	elif not missions.interaction_hint().is_empty():
 		hint_label.text = missions.interaction_hint()
-	elif not car.occupied and player.global_position.distance_to(car.global_position) < 3.6:
+	elif not car.occupied and VehicleTransfer.can_enter(player, car):
 		hint_label.text = "E — сесть в машину"
 	else:
 		hint_label.text = ""
 
 
+func _place_camera() -> void:
+	camera.global_position = camera_follow.camera_position()
+	camera.look_at(camera_follow.look_target(), Vector3.UP)
+
+
+func _reset_camera() -> void:
+	var target: Vector3 = car.global_position if car.occupied else player.global_position
+	camera_position = target
+	var forward: Vector3 = -car.global_basis.z
+	var initial_yaw := atan2(-forward.x, -forward.z) if car.occupied else 0.0
+	camera_follow.reset(target, initial_yaw, car.occupied)
+	_camera_driving = car.occupied
+	_place_camera()
+	_update_camera_fade(target)
+
+
 func update_camera(delta: float) -> void:
 	var target: Vector3 = car.global_position if car.occupied else player.global_position
-	var follow := 1.0 - exp(-7.0 * delta)
-	camera_position = camera_position.lerp(target, follow)
-	var offset := Vector3(0, 26, 18)
-	camera.global_position = camera_position + offset
-	camera.look_at(camera_position, Vector3.UP)
+	# Preserve the public base-center contract, including direct callers.
+	camera_follow.center = camera_position
+	camera_follow.follow_position(target, delta)
+	camera_position = camera_follow.center
+	_place_camera()
+	_update_camera_fade(target)
+
+
+func _update_camera_fade(target: Vector3) -> void:
 	# Fade only buildings actually blocking the camera's view of the controlled actor.
 	var query := PhysicsRayQueryParameters3D.create(camera.global_position, target + Vector3.UP)
 	query.exclude = [car.get_rid(), player.get_rid()]
@@ -341,6 +393,10 @@ func update_camera(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.echo:
+		return
+	if camera_settings.active:
+		if event.is_action_pressed("camera_settings", false, true) or event.is_action_pressed("pause_game"):
+			camera_settings.close()
 		return
 	if player.dead or arrested:
 		if event.is_action_pressed("retry"):
@@ -405,6 +461,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if paused:
 		return
+	if event.is_action_pressed("camera_settings", false, true):
+		camera_settings.open()
+		player.pistol.shot_requested = false
+		refresh_simulation()
+		return
+	if event.is_action_pressed("camera_mode", false, true):
+		camera_follow.set_mode((camera_follow.mode + 1) % 3)
+		return
+	if event.is_action_pressed("camera_lead", false, true):
+		camera_follow.lead_enabled = not camera_follow.lead_enabled
+		return
+	if event.is_action_pressed("camera_less_lead", false, true) or event.is_action_pressed("camera_more_lead", false, true):
+		var adjustment := 0.05 if event.is_action_pressed("camera_more_lead", false, true) else -0.05
+		camera_follow.configure_lead(camera_follow.lead_seconds + adjustment, camera_follow.lead_max, camera_follow.lead_reverse_max)
+		return
 	if event.is_action_pressed("reset"):
 		reset_positions()
 	elif event.is_action_pressed("delivery_mission"):
@@ -431,12 +502,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if car.occupied:
 			exit_car()
-		elif player.global_position.distance_to(car.global_position) < 3.6:
-			player.set_driving(true)
-			car.occupied = true
+		elif VehicleTransfer.try_enter(player, car):
+			camera_follow.set_actor_driving(true)
+			_camera_driving = true
 			show_notice("W — газ · A/D — поворот · Пробел — дрифт")
 		else:
-			show_notice("Подойди ближе к синей машине")
+			show_notice("Подойди ближе к бордовой машине")
 
 
 func _population_protected_positions() -> Array[Vector3]:
@@ -451,21 +522,14 @@ func _population_protected_positions() -> Array[Vector3]:
 
 
 func exit_car() -> void:
-	if car.speed_kmh() > 5:
-		show_notice("Сначала останови машину")
-		return
-	for offset in CAR_EXITS:
-		var candidate: Vector3 = car.global_position + car.global_transform.basis * offset
-		var query := PhysicsShapeQueryParameters3D.new()
-		query.shape = player.body_shape
-		query.transform = Transform3D(Basis.IDENTITY, candidate + Vector3(0, 0.85, 0))
-		query.exclude = [player.get_rid()]
-		if get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
-			player.global_position = candidate
-			player.set_driving(false)
-			car.occupied = false
-			return
-	show_notice("Нет места для выхода — отъедь от препятствия")
+	match VehicleTransfer.try_exit(player, car):
+		VehicleTransfer.ExitResult.EXITED:
+			camera_follow.set_actor_driving(false)
+			_camera_driving = false
+		VehicleTransfer.ExitResult.TOO_FAST:
+			show_notice("Сначала останови машину")
+		VehicleTransfer.ExitResult.NO_SPACE:
+			show_notice("Нет места для выхода — отъедь от препятствия")
 
 
 func reset_positions() -> void:
@@ -474,12 +538,13 @@ func reset_positions() -> void:
 
 
 func restore_checkpoint(data: Dictionary) -> void:
+	camera_settings.panel.hide()
 	checkpoint = data.duplicate(true)
 	paused = false
 	arrested = false
 	car.occupied = checkpoint.driving
 	car.global_transform = checkpoint.car_transform
-	car.velocity = Vector3.ZERO
+	car.reset_motion()
 	player.set_driving(checkpoint.driving)
 	player.restore_health(checkpoint.health)
 	player.global_transform = checkpoint.player_transform
@@ -500,8 +565,7 @@ func restore_checkpoint(data: Dictionary) -> void:
 		effect.node.queue_free()
 	shot_effects.clear()
 	crosshair.hit_remaining = 0.0
-	camera_position = car.global_position if car.occupied else player.global_position
-	update_camera(1.0)
+	_reset_camera()
 	death_panel.visible = false
 	management_ui.visible = economy.phase != EconomyScript.Phase.OPERATIONS
 	territory_map.visible = false
@@ -542,8 +606,14 @@ func set_simulation_enabled(enabled: bool) -> void:
 	population.set_enabled(enabled)
 
 
+func _close_camera_settings() -> void:
+	player.block_held_movement()
+	car.block_held_movement()
+	refresh_simulation()
+
+
 func refresh_simulation() -> void:
-	set_simulation_enabled(not paused and not player.dead and not arrested and not management_ui.visible and not territory_map.visible and not logistics_ui.visible and economy.phase == EconomyScript.Phase.OPERATIONS)
+	set_simulation_enabled(_camera_running() and economy.phase == EconomyScript.Phase.OPERATIONS)
 
 
 func open_map() -> void:
@@ -654,7 +724,7 @@ func next_turn() -> bool:
 	# Reset this small test arena while retaining the economy and its ledger.
 	car.occupied = false
 	car.global_transform = initial_checkpoint.car_transform
-	car.velocity = Vector3.ZERO
+	car.reset_motion()
 	player.set_driving(false)
 	player.global_transform = initial_checkpoint.player_transform
 	player.restore_health()
@@ -671,8 +741,7 @@ func next_turn() -> bool:
 		effect.node.queue_free()
 	shot_effects.clear()
 	crosshair.hit_remaining = 0.0
-	camera_position = player.global_position
-	update_camera(1.0)
+	_reset_camera()
 	management_ui.visible = true
 	territory_map.visible = false
 	logistics_ui.visible = false
@@ -783,6 +852,7 @@ func on_police_escaped() -> void:
 
 
 func on_police_arrested() -> void:
+	camera_settings.panel.hide()
 	arrested = true
 	player.pistol.shot_requested = false
 	player.pistol.cancel_reload()
@@ -793,6 +863,7 @@ func on_police_arrested() -> void:
 
 
 func on_player_died() -> void:
+	camera_settings.panel.hide()
 	logistics_ui.visible = false
 	territory_map.visible = false
 	management_ui.visible = false

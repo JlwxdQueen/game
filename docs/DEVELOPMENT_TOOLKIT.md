@@ -24,24 +24,7 @@
 
 ## Быстрый старт
 
-```sh
-./dev assets                         # все зарегистрированные ассеты
-./dev assets vehicles                # категория
-./dev roads res://resources/toolkit/examples/roads.json
-./dev asset res://resources/toolkit/examples/building.json res://scenes/generated/my_building.tscn
-./dev scatter res://resources/toolkit/examples/scatter.json
-./dev traffic res://resources/toolkit/examples/roads.json
-./dev validate res://resources/toolkit/examples/residential.json
-./dev plan res://resources/toolkit/examples/residential.json
-./dev build res://resources/toolkit/examples/residential.json res://scenes/generated/my_block.tscn
-./dev validate-scene res://scenes/generated/my_block.tscn
-./dev capture res://scenes/generated/my_block.tscn res://.toolkit-cache/my_block.png
-./test --suite toolkit
-./test --changed scripts/toolkit/district_tool.gd
-./test
-```
-
-`capture` запускает настоящий рендер Godot с окном; остальные команды headless. Нужен Godot 4.8 (`GODOT_BIN` или `/Applications/Godot.app`). CLI выдаёт один JSON-отчёт, ошибки — ненулевой exit code. Нет необходимости писать новый GDScript для обычного размещения. На macOS запуск Godot из ограниченной песочницы может требовать разрешения: движок читает системные сертификаты.
+Команды CLI, требования к среде и примеры сборки приведены в [TOOLKIT.md](../TOOLKIT.md#реализовано-и-проверено). Известный сбой импорта на macOS описан в [ENV-01](../BUG_REPORT.md#воспроизводится).
 
 Сохранённый пример: `scenes/generated/toolkit_block.tscn`. Его можно открыть в Godot и запустить F6. Это **сцена окружения**, без игрока, миссий и новой транспортной симуляции. Основная игровая сцена не заменена. Камера примера использует прежние FOV 49 и смещение (0,26,18), окружение — общий `CityEnvironment`; `preview_focus` меняет только точку обзора нового примера.
 
@@ -106,20 +89,20 @@
 
 ## Программные интерфейсы
 
-- `asset_library.gd`: `scan`, `register`, `list_assets` (копии metadata).
-- `road_builder.gd`: `plan(roads)` → segments/crossings/errors; `build(parent,plan)`.
-- `asset_factory.gd`: `check(entry,options)`, `create(parent,entry,options)`, `freeze`/`pack` для отдельного ассета.
-- `placement.gd`: `footprint`, `allowed`, `scatter` → placements/errors.
-- `traffic_builder.gd`: `plan(network,settings)`, `route_path`, `astar` → AStar3D. В `traffic_graph` корня экспортируются узлы, связи, полосы, спавны, парковки и маршруты.
-- `district_tool.gd`: `schema`, `plan(config)` (не изменяет вход), `build(parent,config,plan)`.
-- `world_validator.gd`: `inspect(root)` → ok/errors/warnings/counts. Ошибки содержат id/at или node path/at.
-- `scene_export.gd`: `restore_manual`, `save`; `edit_operations.gd`: общие операции редактора с проверками владения узлами.
+- [asset_library.gd](../scripts/toolkit/asset_library.gd) регистрирует и проверяет записи через `scan` и `register`. `list_assets` возвращает копии metadata.
+- [road_builder.gd](../scripts/toolkit/road_builder.gd) планирует ортогональную сеть через `plan(roads)` и создаёт её через `build(parent,plan)`. План описывает участки, перекрёстки, проходы и ошибки.
+- [asset_factory.gd](../scripts/toolkit/asset_factory.gd) проверяет параметры через `check(entry,options)` перед `create(parent,entry,options)`. `freeze` и `pack` подготавливают отдельный ассет.
+- [placement.gd](../scripts/toolkit/placement.gd) проверяет габариты, зоны, пересечения и проходы через `footprint` и `allowed`. `scatter` возвращает размещения или ошибки с учётом seed.
+- [traffic_builder.gd](../scripts/toolkit/traffic_builder.gd) предоставляет `plan(network,settings)`, `route_path` и `astar` (AStar3D). В `traffic_graph` корня экспортируются узлы, связи, полосы, спавны, парковки и маршруты.
+- [district_tool.gd](../scripts/toolkit/district_tool.gd) предоставляет `schema`, `plan(config)` без изменения входа, `manual_from_file` и `build(parent,config,plan)`. Для сборки требуется успешный план.
+- [world_validator.gd](../scripts/toolkit/world_validator.gd) возвращает через `inspect(root)` поля ok/errors/warnings/counts. Ошибки содержат id/at или node path/at.
+- [scene_export.gd](../scripts/toolkit/scene_export.gd) предоставляет `restore_manual` и `save`, проверяет разрешённый выходной путь. [edit_operations.gd](../scripts/toolkit/edit_operations.gd) содержит общие операции редактора и тестов для UndoRedo с проверками владения узлами.
 
 Генерация моделей требует узлов, добавленных в SceneTree: исходные procedural-сцены строятся в `_ready`. Не вызывайте старый глобальный batcher в редакторном SceneTree — CLI вызывает его только в изолированном процессе и до восстановления Manual.
 
 ## Проверки
 
-`./test --suite toolkit` включает unit-контракты каталога/дорог/параметров зданий/scatter/маршрутов, негативные проверки валидатора, UndoRedo-операции, повторную генерацию Manual и интеграционный native round-trip. Импорт также загружает EditorPlugin. Автоматические тесты общих операций не заменяют проверку удобства кисти мышью в GUI; автоматизации кликов редактора здесь нет.
+`./test --suite toolkit` включает unit-контракты каталога/дорог/параметров зданий/scatter/маршрутов, негативные проверки валидатора, UndoRedo-операции, повторную генерацию Manual и интеграционный native round-trip. Для проверки по изменённому файлу можно использовать `./test --changed scripts/toolkit/district_tool.gd`. Импорт также загружает EditorPlugin. Автоматические тесты общих операций не заменяют проверку удобства кисти мышью в GUI; автоматизации кликов редактора здесь нет.
 
 Полный `./test` дополнительно проверяет существующие игровые системы и утверждённые визуальные ресурсы. Отчёт `.test-results/latest/report.json`, GUT JUnit и логи создаются реальным запуском. Контрольные точки этапов находятся в локальном Git; исходное состояние сохранено первым коммитом, публикации не было.
 

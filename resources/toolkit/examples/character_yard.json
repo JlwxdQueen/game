@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "bounds": [-21, -19, 42, 38],
+  "preview_environment": false,
+  "zones": {
+    "yard": {"kind": "courtyard", "rect": [-8, -15, 23, 24]},
+    "facade_lot": {"kind": "lot", "rect": [-17, -7, 11, 12]},
+    "car_pocket": {"kind": "parking", "rect": [7, 1, 5, 8]}
+  },
+  "lots": [
+    {"id": "facade", "zone": "facade_lot", "asset": "warehouse", "at": [-11, 0, 0], "scale": 0.5}
+  ],
+  "placements": [
+    {"id": "gap_west", "zone": "yard", "asset": "concrete_wall", "at": [-4.9, 0, -7]},
+    {"id": "gap_middle", "zone": "yard", "asset": "concrete_wall", "at": [-0.3, 0, -7]},
+    {"id": "gap_east", "zone": "yard", "asset": "concrete_wall", "at": [4.9, 0, -7]},
+    {"id": "decorative_curb", "zone": "yard", "asset": "curb_straight", "at": [4.5, 0, 1]},
+    {"id": "physical_step", "zone": "yard", "asset": "wheel_stop", "at": [4.5, 0, -3]},
+    {"id": "yard_wall", "zone": "yard", "asset": "brick_wall", "at": [10, 0, -9], "scale": 1.5},
+    {"id": "car_pocket", "zone": "car_pocket", "asset": "parking_bay", "at": [9.5, 0, 5]}
+  ],
+  "protected": [
+    {"id": "start_straight", "rect": [-1, -6.5, 2, 15.5]},
+    {"id": "wide_gap", "rect": [1.71, -9, 1.18, 3]}
+  ],
+  "manual": [],
+  "scatter": []
+}

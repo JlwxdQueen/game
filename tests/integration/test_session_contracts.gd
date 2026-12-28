@@ -111,7 +111,7 @@ func test_population_freezes_with_all_windows_and_resumes_existing_views() -> vo
 	assert_eq(pop.get_child_count(), 0)
 	assert_true(world.begin_turn())
 	await _wait_for_queue()
-	for key in [KEY_ESCAPE, KEY_B, KEY_M, KEY_L]:
+	for key in [KEY_ESCAPE, KEY_B, KEY_M, KEY_L, KEY_K]:
 		var before := _population_state()
 		_key(key)
 		await _assert_frozen()
@@ -216,7 +216,13 @@ func test_results_keep_population_until_new_turn_without_duplicate_payment() -> 
 	assert_false(world.end_turn())
 	assert_eq(world.economy.cash, expected)
 	assert_eq(world.economy.ledger.size(), 1)
+	world.camera_follow.set_mode(2)
+	world.camera_follow.yaw = 1.0
+	world.camera_follow.lead = Vector2(1, 2)
 	assert_true(world.next_turn())
+	assert_eq(world.camera_follow.mode, 2)
+	assert_eq(world.camera_follow.yaw, 0.0)
+	assert_eq(world.camera_follow.lead, Vector2.ZERO)
 	await _assert_frozen()
 	assert_true(old.all(func(view): return not is_instance_valid(view)))
 	assert_eq(pop.get_child_count(), 0)
@@ -225,3 +231,229 @@ func test_results_keep_population_until_new_turn_without_duplicate_payment() -> 
 	assert_true(world.begin_turn())
 	await _ticks(40)
 	_assert_populated()
+
+
+func test_district_transfer_preserves_mission_priority_and_driving_checkpoint() -> void:
+	_start_session()
+	assert_true(world.begin_turn())
+	assert_true(world.missions.start("delivery"))
+	world.player.global_position = world.car.global_position + Vector3(2.1, 0.15, 0)
+	await _ticks(2)
+	_key(KEY_E)
+	assert_true(world.car.occupied)
+	assert_true(world.player.driving)
+	world.car.global_position = world.missions.objective_position() + Vector3(0, 0.1, 0)
+	world.car.velocity = Vector3.ZERO
+	_key(KEY_E)
+	assert_eq(world.missions.stage, "deliver", "E loads cargo before attempting exit")
+	assert_true(world.car.occupied)
+	world.capture_checkpoint()
+	var checkpoint: Dictionary = world.checkpoint.duplicate(true)
+	assert_true(checkpoint.driving)
+	world.restore_checkpoint(checkpoint)
+	assert_true(world.car.occupied)
+	assert_true(world.player.driving)
+	assert_false(world.player.visible)
+	assert_eq(world.car.velocity, Vector3.ZERO)
+	assert_eq(world.player.velocity, Vector3.ZERO)
+	assert_eq(world.camera_position, world.car.global_position)
+	assert_eq(world.missions.stage, "deliver")
+
+func test_camera_settings_modal_freezes_and_preserves_checkpoint() -> void:
+	_start_session()
+	assert_true(world.begin_turn())
+	var original: Dictionary = world.checkpoint.duplicate(true)
+	var camera_id := world.camera.get_instance_id()
+	assert_eq(world.camera_follow.mode, 2)
+	assert_true(world.camera_follow.lead_enabled)
+	for i in 3:
+		_key(KEY_C)
+	assert_eq(world.camera_follow.mode, 2)
+	_key(KEY_H)
+	assert_false(world.camera_follow.lead_enabled)
+	_key(KEY_H)
+	assert_true(world.camera_follow.lead_enabled)
+	_key(KEY_K)
+	assert_true(world.camera_settings.active)
+	assert_false(world.player.is_physics_processing())
+	var frozen := world.camera.global_transform
+	_key(KEY_E)
+	var shot := InputEventMouseButton.new()
+	shot.button_index = MOUSE_BUTTON_LEFT
+	shot.pressed = true
+	world._unhandled_input(shot)
+	await _ticks(5)
+	assert_false(world.car.occupied)
+	assert_false(world.player.pistol.shot_requested)
+	assert_eq(world.camera.global_transform, frozen)
+	assert_eq(world.player.pistol.magazine, 8)
+	world.camera_settings._number_changed(0.6, "lead_seconds")
+	_key(KEY_ESCAPE)
+	assert_false(world.camera_settings.active)
+	assert_true(world.player.is_physics_processing())
+	assert_eq(world.camera_follow.lead_seconds, 0.6)
+	world.restore_checkpoint(original)
+	assert_eq(world.camera.get_instance_id(), camera_id)
+	assert_eq(world.camera_follow.mode, 2)
+	assert_true(world.camera_follow.lead_enabled)
+	assert_eq(world.camera_follow.lead, Vector2.ZERO)
+	assert_eq(world.camera_follow.yaw, 0.0)
+	assert_eq(world.checkpoint.keys(), original.keys())
+
+
+func test_camera_rotated_world_aim_and_real_shots_keep_minimap_north_fixed() -> void:
+	_start_session()
+	assert_true(world.begin_turn())
+	world.camera_follow.set_mode(2)
+	var map_point: Vector2 = world.minimap.project_world(world.player.global_position + Vector3(10, 0, 0))
+	for heading in [PI / 2.0, PI, -PI / 2.0]:
+		world.camera_follow.reset(world.player.global_position, heading, true)
+		world._place_camera()
+		var origin: Vector3 = world.player.global_position + Vector3.UP * world.player.pistol.SHOT_HEIGHT
+		var point := origin + Vector3(0, 0, -4)
+		var mouse := world.camera.unproject_position(point)
+		world.player._aim_at_screen_position(mouse)
+		assert_almost_eq(-world.player.global_basis.z, Vector3.FORWARD, Vector3.ONE * 0.001)
+		assert_eq(world.minimap.project_world(world.player.global_position + Vector3(10, 0, 0)), map_point)
+		world.player.pistol.reset_ammo()
+		var endpoints: Array[Vector3] = []
+		var listener := func(_muzzle: Vector3, endpoint: Vector3, _hit: bool) -> void: endpoints.append(endpoint)
+		world.player.pistol.fired.connect(listener)
+		assert_true(world.player.pistol.try_fire())
+		world.player.pistol.fired.disconnect(listener)
+		assert_eq(endpoints.size(), 1)
+		if not endpoints.is_empty():
+			assert_almost_eq(endpoints[0].x, origin.x, 0.001)
+			assert_lt(endpoints[0].z, origin.z)
+		assert_eq(world.player.pistol.magazine, 7)
+
+func test_world_driving_camera_transition_and_restore() -> void:
+	_start_session()
+	assert_true(world.begin_turn())
+	world.camera_follow.set_mode(2)
+	world.camera_follow.lead_enabled = true
+	world.car.global_position = Vector3(-48, 0.1, 40)
+	world.car.rotation.y = PI / 2.0
+	world.player.global_position = world.car.global_position + Vector3(0, 0.1, 3.2)
+	await _ticks(3)
+	_key(KEY_E)
+	assert_true(world.car.occupied)
+	Input.action_press("move_forward")
+	await _ticks(70)
+	Input.action_release("move_forward")
+	assert_gt(absf(world.camera_follow.yaw), 0.6)
+	assert_gt(world.camera_follow.lead.length(), 0.5)
+	var before := world.camera_follow.yaw
+	_key(KEY_E)
+	assert_true(world.car.occupied, "moving too fast to exit")
+	world.car.velocity = Vector3.ZERO
+	_key(KEY_E)
+	assert_false(world.car.occupied)
+	assert_eq(world.camera_follow.yaw, before)
+	await _ticks(360)
+	assert_lt(absf(world.camera_follow.yaw), 0.01)
+	assert_eq(world.camera_follow.lead, Vector2.ZERO)
+	# Reset in driving state deterministically uses the restored chassis heading.
+	var data: Dictionary = world.checkpoint.duplicate(true)
+	data.driving = true
+	data.car_transform = world.car.global_transform
+	world.restore_checkpoint(data)
+	assert_eq(world.camera_follow.mode, 2)
+	assert_almost_eq(world.camera_follow.yaw, world.car.global_rotation.y, 0.001)
+	assert_eq(world.camera_follow.lead, Vector2.ZERO)
+	assert_eq(world.camera_position, world.car.global_position)
+
+
+func test_rotating_fades_all_blocking_facades_and_restore_unfades() -> void:
+	_start_session()
+	var old: Dictionary = world.checkpoint.duplicate(true)
+	# Isolated test obstacles outside the playable district, no new game content.
+	var base := Vector3(300, 0, 300)
+	world.player.global_position = base
+	world.camera_follow.set_mode(2)
+	world._reset_camera()
+	var actor := base + Vector3.UP
+	var offset := world.camera.global_position - actor
+	var first := world.block("FadeTest1", Vector3.ONE * 2.0, actor + offset * 0.33, Color.WHITE)
+	var second := world.block("FadeTest2", Vector3.ONE * 2.0, actor + offset * 0.66, Color.WHITE)
+	var third := world.block("FadeTest3", Vector3.ONE * 2.0, actor + offset.rotated(Vector3.UP, PI / 2.0) * 0.5, Color.WHITE)
+	for body in [first, second, third]:
+		body.add_to_group("camera_obstacle")
+	await _ticks(3)
+	world.update_camera(0.0)
+	assert_eq(first.get_meta("camera_fade"), 0.85)
+	assert_eq(second.get_meta("camera_fade"), 0.85)
+	assert_eq(third.get_meta("camera_fade"), 0.0)
+	world.camera_follow.reset(base, PI / 2.0, true)
+	world.update_camera(0.0)
+	assert_eq(first.get_meta("camera_fade"), 0.0)
+	assert_eq(second.get_meta("camera_fade"), 0.0)
+	assert_eq(third.get_meta("camera_fade"), 0.85)
+	world.restore_checkpoint(old)
+	for body in [first, second, third]:
+		assert_eq(body.get_meta("camera_fade"), 0.0)
+		assert_eq(body.get_child(0).transparency, 0.0)
+
+func test_centered_walk_in_district_keeps_controls_aim_and_drive_settings() -> void:
+	_start_session()
+	assert_true(world.begin_turn())
+	_key(KEY_K)
+	assert_eq(world.camera_follow.mode, 2)
+	assert_true(world.camera_follow.lead_enabled)
+	assert_eq(world.camera_follow.lead_seconds, 0.8)
+	assert_eq(world.camera_follow.lead_max, 8.0)
+	for key in world.camera_settings.controls:
+		assert_false(key.begins_with("foot_"))
+	_key(KEY_ESCAPE)
+	var original: Dictionary = world.checkpoint.duplicate(true)
+	world.player.global_position = Vector3(-48, 0.1, 40)
+	world.player.velocity = Vector3.ZERO
+	world._reset_camera()
+	await _ticks(3)
+	var start: Vector3 = world.player.global_position
+	Input.action_press("move_right")
+	await _ticks(240)
+	Input.action_release("move_right")
+	var movement: Vector3 = world.player.global_position - start
+	assert_gt(movement.x, 15.0)
+	assert_lt(absf(movement.z), 0.2)
+	assert_eq(world.camera_follow.yaw, 0.0)
+	# Test exact mouse ray and real shot with the centered view.
+	world.player.global_position = world.target.global_position + Vector3(0, 0.1, 4)
+	world.player.velocity = Vector3.ZERO
+	world.camera_position = world.player.global_position
+	world.update_camera(0.0)
+	assert_true(world.in_practice_area())
+	for key in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT, KEY_F]:
+		_key(key)
+	await _ticks(25)
+	assert_eq(world.camera_follow.yaw, 0.0)
+	assert_eq(world.camera_follow.lead, Vector2.ZERO)
+	var origin: Vector3 = world.player.global_position + Vector3.UP * world.player.pistol.SHOT_HEIGHT
+	var point := origin + Vector3(0, 0, -4)
+	var mouse := world.camera.unproject_position(point)
+	world.player._aim_at_screen_position(mouse)
+	assert_almost_eq(-world.player.global_basis.z, Vector3.FORWARD, Vector3.ONE * 0.001)
+	var endpoints: Array[Vector3] = []
+	var listener := func(_muzzle: Vector3, endpoint: Vector3, _hit: bool) -> void: endpoints.append(endpoint)
+	world.player.pistol.fired.connect(listener)
+	assert_true(world.player.pistol.try_fire())
+	world.player.pistol.fired.disconnect(listener)
+	assert_eq(endpoints.size(), 1)
+	if not endpoints.is_empty():
+		assert_almost_eq(endpoints[0].x, origin.x, 0.001)
+		assert_lt(endpoints[0].z, origin.z)
+	_key(KEY_ESCAPE)
+	var frozen := world.camera.global_transform
+	await _ticks(10)
+	assert_eq(world.camera.global_transform, frozen)
+	_key(KEY_ESCAPE)
+	_key(KEY_F)
+	await _ticks(360)
+	assert_lt(absf(world.camera_follow.yaw), 0.01)
+	world.restore_checkpoint(original)
+	assert_eq(world.camera_follow.mode, 2)
+	assert_eq(world.camera_follow.lead_seconds, 0.8)
+	assert_eq(world.camera_follow.lead_max, 8.0)
+	assert_eq(world.camera_follow.lead, Vector2.ZERO)
+	assert_eq(world.checkpoint.keys(), original.keys())

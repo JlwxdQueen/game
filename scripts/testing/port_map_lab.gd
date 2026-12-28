@@ -30,10 +30,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _reset_car() -> void:
 	car.transform = Transform3D(Basis.IDENTITY, START)
-	car.velocity = Vector3.ZERO
-	car.steering_angle = 0.0
-	for wheel in car.front_wheels:
-		wheel.rotation.y = 0.0
+	car.reset_motion()
 	car.reset_physics_interpolation()
 	_follow()
 

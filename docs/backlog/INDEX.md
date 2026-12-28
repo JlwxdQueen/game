@@ -1,5 +1,64 @@
 # Очередь разработки
 
+## B1-CHAR
+
+[Character Systems & Locomotion](B1-CHAR/EPIC.md) · [Технический дизайн](B1-CHAR/DESIGN.md). Запланировано для First Playable. Сначала управление в лаборатории, затем проверка в районе. O18–O20 не нужны для первого прохода.
+
+| Задача | Приоритет | Размер | Статус | Прямые зависимости |
+|---|---|---|---|---|
+| [CHAR-01 Двор для проверки управления](B1-CHAR/CHAR-01.md) | P1 | M | Done | — |
+| [CHAR-02 Векторный разгон и торможение](B1-CHAR/CHAR-02.md) | P1 | S | Done | — |
+| [CHAR-03 Независимый взгляд и обратная связь движения](B1-CHAR/CHAR-03.md) | P1 | S | Done | CHAR-01, CHAR-02 |
+| [CHAR-04 Стены, узкие проходы и ступень](B1-CHAR/CHAR-04.md) | P1 | M | Done | CHAR-01, CHAR-02 |
+| [CHAR-05 К1 · Машина, камера и приёмка управления](B1-CHAR/CHAR-05.md) | P1 | M | Done | CHAR-03, CHAR-04, DRIVE-04 |
+| [CHAR-35 Камера: Static, Dynamic пешком и экранный ввод](B1-CHAR/CHAR-35.md) | P1 | M | Done | CHAR-05 |
+| [CHAR-36 Driving Camera: ориентация кузова и Look-Ahead](B1-CHAR/CHAR-36.md) | P1 | M | Done | CHAR-35 |
+| [CHAR-37 Переключатели камеры и интеграция в район](B1-CHAR/CHAR-37.md) | P1 | M | Done | CHAR-36 |
+| [CHAR-39 Пешая камера: комфорт и альтернативные политики](B1-CHAR/CHAR-39.md) | P1 | M | Done | CHAR-37 |
+| [CHAR-40 Фиксированная пешая камера с динамической композицией](B1-CHAR/CHAR-40.md) | P1 | M | Done | CHAR-39 |
+| [CHAR-41 Рабочий базовый профиль камеры](B1-CHAR/CHAR-41.md) | P1 | S | Done | CHAR-40 |
+| [CHAR-38 Ккам · Сравнение камеры и утверждение профиля](B1-CHAR/CHAR-38.md) | P1 | S | Done | CHAR-41 |
+| [CHAR-06 Граница между телом и видом](B1-CHAR/CHAR-06.md) | P1 | S | Done | — |
+| [CHAR-07 Проба скелета и цепочки импорта](B1-CHAR/CHAR-07.md) | P1 | M | Ready | — |
+| [CHAR-08 Силуэт и скиннинг героя](B1-CHAR/CHAR-08.md) | P1 | M | Blocked | CHAR-07, O18 |
+| [CHAR-09 Одежда и материалы героя](B1-CHAR/CHAR-09.md) | P1 | S | Blocked | CHAR-08 |
+| [CHAR-10 Каталог и Showcase для персонажа](B1-CHAR/CHAR-10.md) | P1 | M | Blocked | CHAR-09 |
+| [CHAR-11 Idle, шаг и бег вперёд](B1-CHAR/CHAR-11.md) | P1 | M | Blocked | CHAR-07 |
+| [CHAR-12 Боковые и задние циклы](B1-CHAR/CHAR-12.md) | P1 | M | Blocked | CHAR-11 |
+| [CHAR-13 Смешивание движения по скорости](B1-CHAR/CHAR-13.md) | P1 | M | Blocked | CHAR-03, CHAR-06, CHAR-12 |
+| [CHAR-14 К2 · Поворот и анимированный герой](B1-CHAR/CHAR-14.md) | P1 | M | Blocked | CHAR-05, CHAR-10, CHAR-13 |
+| [CHAR-15 Совместимое движение Enemy](B1-CHAR/CHAR-15.md) | P1 | M | Ready | CHAR-02, CHAR-06 |
+| [CHAR-16 Первый противник на общем риге](B1-CHAR/CHAR-16.md) | P1 | M | Blocked | CHAR-07, O19 |
+| [CHAR-17 Второй силуэт и каталог врагов](B1-CHAR/CHAR-17.md) | P1 | M | Blocked | CHAR-10, CHAR-16 |
+| [CHAR-18 К3 · Группа в лаборатории](B1-CHAR/CHAR-18.md) | P1 | M | Blocked | CHAR-14, CHAR-15, CHAR-17 |
+| [CHAR-19 Сектор и подтверждённый контакт](B1-CHAR/CHAR-19.md) | P1 | M | Blocked | CHAR-15 |
+| [CHAR-20 Пост и короткий патруль](B1-CHAR/CHAR-20.md) | P1 | S | Blocked | CHAR-15 |
+| [CHAR-21 Память, осмотр и возврат](B1-CHAR/CHAR-21.md) | P1 | M | Blocked | CHAR-19, CHAR-20 |
+| [CHAR-22 Проходы и динамическая преграда](B1-CHAR/CHAR-22.md) | P1 | M | Blocked | CHAR-15 |
+| [CHAR-23 Встречное движение и застревания](B1-CHAR/CHAR-23.md) | P1 | M | Blocked | CHAR-18, CHAR-22 |
+| [CHAR-24 Отключаемая диагностика AI](B1-CHAR/CHAR-24.md) | P1 | S | Blocked | CHAR-18, CHAR-19 |
+| [CHAR-25 К4 · Потеря контакта и возврат](B1-CHAR/CHAR-25.md) | P1 | S | Blocked | CHAR-21, CHAR-23, CHAR-24 |
+| [CHAR-26 Разметка проверяемых укрытий](B1-CHAR/CHAR-26.md) | P1 | S | Ready | CHAR-01 |
+| [CHAR-27 Защита и достижимость позиции](B1-CHAR/CHAR-27.md) | P1 | M | Blocked | CHAR-19, CHAR-22, CHAR-26 |
+| [CHAR-28 Резервирование места](B1-CHAR/CHAR-28.md) | P1 | S | Blocked | CHAR-26 |
+| [CHAR-29 Подход, занятие и смена укрытия](B1-CHAR/CHAR-29.md) | P1 | M | Blocked | CHAR-25, CHAR-27, CHAR-28 |
+| [CHAR-30 К5 · Два противника у одной стены](B1-CHAR/CHAR-30.md) | P1 | S | Blocked | CHAR-29 |
+| [CHAR-31 Подключение района и восстановление](B1-CHAR/CHAR-31.md) | P1 | M | Blocked | CHAR-30 |
+| [CHAR-32 К6 · Сквозной проход района](B1-CHAR/CHAR-32.md) | P1 | S | Blocked | CHAR-31, CHAR-38 |
+| [CHAR-33 К7 · Контракты для Gunplay](B1-CHAR/CHAR-33.md) | P1 | S | Blocked | CHAR-32 |
+| [CHAR-34 Контракт управления укрытием игрока](B1-CHAR/CHAR-34.md) | P2 | S | Blocked | CHAR-05, O20 |
+
+## B4-DRIVING
+
+[Ощущение вождения](B4-DRIVING/EPIC.md). Ветка по результатам ручной К1. Технический кандидат переднего привода, подвески и переработанного разгона/ручника; CHAR-05 принята 2026-12-25; DRIVE-03 готова после согласования участка.
+
+| Задача | Приоритет | Размер | Статус | Прямые зависимости |
+|---|---|---|---|---|
+| [DRIVE-01 Передняя ось и траектория поворота](B4-DRIVING/DRIVE-01.md) | P1 | M | Done | CHAR-04 |
+| [DRIVE-02 Четыре опоры, ход колёс и подвеска](B4-DRIVING/DRIVE-02.md) | P1 | M | Done | DRIVE-01 |
+| [DRIVE-04 Постепенный разгон и управляемый ручник](B4-DRIVING/DRIVE-04.md) | P1 | M | Done | DRIVE-02 |
+| [DRIVE-03 Физические поверхности района после К1](B4-DRIVING/DRIVE-03.md) | P1 | M | Ready | DRIVE-02, CHAR-05 |
+
 ## B11-MAP
 
 [Создание карты портового округа](B11-MAP/EPIC.md) · [Технический дизайн](B11-MAP/DESIGN.md). В работе. MAP-01 и MAP-02 завершены. MAP-03 ждёт O15. Выбирать одну Ready-задачу сверху вниз. O15–O17 относятся к карте, ожидание NPC-07 её не блокирует.
@@ -32,25 +91,25 @@
 
 ## AI Development Efficiency
 
-[Epic и протокол измерения](AI-DEV-EFFICIENCY/EPIC.md). Исходный замер EFF-00 завершён. Следующий приоритет — EFF-01. Приоритеты относятся к этому Epic. Для EFF-13 требуется решение о продолжении, зафиксированное в EFF-12.
+[Epic и протокол измерения](AI-DEV-EFFICIENCY/EPIC.md). Приоритеты относятся к этому Epic. Среди готовых задач одного приоритета выбирать первую по порядку. Для EFF-13 требуется решение о продолжении, зафиксированное в EFF-12.
 
 ### Этап 1 · Устранение текущих потерь
 
 | Задача | Приоритет | Размер | Статус | Прямые зависимости |
 |---|---|---|---|---|
 | [EFF-00 Исходный замер для пилота](AI-DEV-EFFICIENCY/EFF-00.md) | P1 | S | Done | — |
-| [EFF-01 Сократить обязательный стартовый контекст](AI-DEV-EFFICIENCY/EFF-01.md) | P1 | S | Ready | EFF-00 |
-| [EFF-02 Сократить разбор diff сгенерированных сцен](AI-DEV-EFFICIENCY/EFF-02.md) | P1 | S | Ready | EFF-00 |
-| [EFF-03 Исправить выбор теста топологии порта](AI-DEV-EFFICIENCY/EFF-03.md) | P1 | S | Ready | EFF-00 |
-| [EFF-04 Добавить целевую выборку Ambient и дорожных зависимостей](AI-DEV-EFFICIENCY/EFF-04.md) | P1 | M | Blocked | EFF-03 |
-| [EFF-05 Сделать статусы запусков достоверными](AI-DEV-EFFICIENCY/EFF-05.md) | P1 | M | Ready | EFF-00 |
-| [EFF-06 Показать план тестов до запуска](AI-DEV-EFFICIENCY/EFF-06.md) | P2 | S | Blocked | EFF-04 |
-| [EFF-07 Диагностировать среду и ENV-01](AI-DEV-EFFICIENCY/EFF-07.md) | P2 | M | Blocked | EFF-05 |
-| [EFF-08 Сжать повторяющиеся ошибки раннера](AI-DEV-EFFICIENCY/EFF-08.md) | P2 | S | Blocked | EFF-05 |
-| [EFF-09 Сократить отчёты команд Toolkit](AI-DEV-EFFICIENCY/EFF-09.md) | P2 | S | Ready | EFF-00 |
-| [EFF-10 Описать минимальные метаданные карточек](AI-DEV-EFFICIENCY/EFF-10.md) | P2 | S | Ready | EFF-00 |
-| [EFF-11 Проверять Backlog и показывать блокировки](AI-DEV-EFFICIENCY/EFF-11.md) | P2 | M | Blocked | EFF-10 |
-| [EFF-12 Контрольная точка после этапа 1](AI-DEV-EFFICIENCY/EFF-12.md) | P1 | S | Blocked | EFF-01, EFF-02, EFF-06, EFF-07, EFF-08, EFF-09, EFF-11 |
+| [EFF-01 Сократить обязательный стартовый контекст](AI-DEV-EFFICIENCY/EFF-01.md) | P1 | S | Done | EFF-00 |
+| [EFF-02 Сократить разбор diff сгенерированных сцен](AI-DEV-EFFICIENCY/EFF-02.md) | P1 | S | Done | EFF-00 |
+| [EFF-03 Исправить выбор теста топологии порта](AI-DEV-EFFICIENCY/EFF-03.md) | P1 | S | Done | EFF-00 |
+| [EFF-04 Добавить целевую выборку Ambient и дорожных зависимостей](AI-DEV-EFFICIENCY/EFF-04.md) | P1 | M | Done | EFF-03 |
+| [EFF-05 Сделать статусы запусков достоверными](AI-DEV-EFFICIENCY/EFF-05.md) | P1 | M | Done | EFF-00 |
+| [EFF-06 Показать план тестов до запуска](AI-DEV-EFFICIENCY/EFF-06.md) | P2 | S | Done | EFF-04 |
+| [EFF-07 Диагностировать среду и ENV-01](AI-DEV-EFFICIENCY/EFF-07.md) | P2 | M | Done | EFF-05 |
+| [EFF-08 Сжать повторяющиеся ошибки раннера](AI-DEV-EFFICIENCY/EFF-08.md) | P2 | S | Done | EFF-05 |
+| [EFF-09 Сократить отчёты команд Toolkit](AI-DEV-EFFICIENCY/EFF-09.md) | P2 | S | Done | EFF-00 |
+| [EFF-10 Описать минимальные метаданные карточек](AI-DEV-EFFICIENCY/EFF-10.md) | P2 | S | Done | EFF-00 |
+| [EFF-11 Проверять Backlog и показывать блокировки](AI-DEV-EFFICIENCY/EFF-11.md) | P2 | M | Done | EFF-10 |
+| [EFF-12 Контрольная точка после этапа 1](AI-DEV-EFFICIENCY/EFF-12.md) | P1 | S | Done | EFF-01, EFF-02, EFF-06, EFF-07, EFF-08, EFF-09, EFF-11 |
 
 ### Этап 2 · Автоматическая навигация
 
@@ -67,3 +126,13 @@
 ## Правила очереди
 
 P1 — необходимо для результата своего Epic. S — один локальный контракт, M — небольшой сценарий с несколькими состояниями. Это относительная оценка, без сроков. Ready допускает старт, Blocked требует Done всех предшественников и указанных решений из [реестра](../../DECISIONS.md). При выборе отмечать In progress, после приёмки — Done. Обновлять карточку и строку вместе, в карточке записывать команды, результат, ограничения и разрешённый Git-checkpoint. При изменении объёма пересмотреть граф до разблокировки.
+
+В пилотных карточках статус и зависимости указаны в [блоке JSON](AI-DEV-EFFICIENCY/EFF-10.md#формат-метаданных). Обновлять блок и строку очереди вместе. Карточки прежнего формата продолжают использовать строку статуса.
+
+### Проверка очереди через CLI
+
+- `./dev backlog check` проверяет согласованность карточек, их пути, ссылки, зависимости и критерии приёмки.
+- `./dev backlog next` показывает готовые задачи в порядке приоритета, затем в порядке INDEX. При ошибке проверки список готовых задач пуст.
+- `./dev backlog blockers` показывает непосредственные и корневые блокировки. `declared_blocked` означает, что карточка помечена Blocked и её явные зависимости уже закрыты. Смена статуса требует записи в карточке и очереди.
+
+Команды читают очередь и возвращают JSON. Ошибка проверки даёт код 1. `metadata: "legacy"` означает, что доступны статус и зависимости, а структурированные пути, роль и наборы проверок отсутствуют. ID из раздела «Действующие решения» считаются разрешёнными, из «Требует решения разработчика» — открытыми. Состояние из другого раздела считается неизвестным. Подробнее о [контракте и проверках](AI-DEV-EFFICIENCY/EFF-11.md#результат-и-проверки).

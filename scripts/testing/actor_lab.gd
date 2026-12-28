@@ -11,13 +11,17 @@ func _ready() -> void:
 	preload("res://scripts/core/input_bindings.gd").configure()
 	preload("res://scripts/presentation/city_environment.gd").build(self)
 	var factory = preload("res://scripts/presentation/primitive_factory.gd")
-	factory.block(self,"Ground",Vector3(100,0.6,100),Vector3(0,-0.3,0),Color("777c79"))
-	factory.block(self,"Wall",Vector3(8,3,1),Vector3(0,1.5,-10),Color("777c79"))
+	# Keep a straight approach long enough to reach top speed in Driving Lab.
+	var ground_size := Vector3(300,0.6,300) if mode == 2 else Vector3(100,0.6,100)
+	var wall_at := Vector3(-14,1.5,-10) if mode == 2 else Vector3(0,1.5,-10)
+	factory.block(self,"Ground",ground_size,Vector3(0,-0.3,0),Color("777c79"))
+	factory.block(self,"Wall",Vector3(8,3,1),wall_at,Color("777c79"))
 	camera = Camera3D.new()
 	camera.fov = 49
 	add_child(camera)
 	camera.current = true
 	if mode == 2:
+		factory.block(self,"LowCurb",Vector3(10,0.18,10),Vector3(12,0.09,-2),Color("888176"))
 		car = preload("res://scripts/car.gd").new()
 		add_child(car)
 		car.position = Vector3(0,0.1,3)
@@ -44,13 +48,17 @@ func _process(_delta: float) -> void:
 	var actor: Node3D = car if mode == 2 else player
 	camera.position = actor.position + Vector3(0,26,18)
 	camera.look_at(actor.position)
-	status.text = "ЛАБОРАТОРИЯ ВОЖДЕНИЯ · WASD · Пробел — ручник · Backspace — сброс" if mode == 2 else "ЛАБОРАТОРИЯ БОЯ · WASD · мышь / ЛКМ · R · Backspace — сброс\nЗдоровье: %s · Патроны: %s + %s" % [player.health,player.pistol.magazine,player.pistol.reserve]
+	if mode == 2:
+		var drive_status := "ручник" if Input.is_action_pressed("handbrake") else "газ/накат"
+		status.text = "ЛАБОРАТОРИЯ ВОЖДЕНИЯ · WASD · Пробел — ручник · Backspace — сброс\nСкорость: %d км/ч · %s · прямо — разгон · слева — стена · справа — площадка 18 см" % [car.speed_kmh(), drive_status]
+	else:
+		status.text = "ЛАБОРАТОРИЯ БОЯ · WASD · мышь / ЛКМ · R · Backspace — сброс\nЗдоровье: %s · Патроны: %s + %s" % [player.health,player.pistol.magazine,player.pistol.reserve]
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("reset"):
 		if mode == 2:
 			car.position = Vector3(0,0.1,3)
 			car.rotation = Vector3.ZERO
-			car.velocity = Vector3.ZERO
+			car.reset_motion()
 		else:
 			player.position = Vector3(0,0.1,3)
 			player.restore_health(100)

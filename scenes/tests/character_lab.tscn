@@ -1,0 +1,34 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/testing/character_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://scenes/generated/character_yard.tscn" id="2_yard"]
+
+[node name="CharacterLab" type="Node3D"]
+process_physics_priority = 1
+script = ExtResource("1_lab")
+
+[node name="Yard" parent="." instance=ExtResource("2_yard")]
+
+[node name="Start" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 8)
+
+[node name="CarStart" type="Marker3D" parent="."]
+position = Vector3(9.5, 0.1, 5)
+
+[node name="YardSpotWest" type="Marker3D" parent="."]
+position = Vector3(8.5, 0, -10.5)
+
+[node name="YardSpotEast" type="Marker3D" parent="."]
+position = Vector3(11.5, 0, -10.5)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+current = true
+fov = 49.0
+far = 250.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 22.0
+offset_top = 18.0
+theme_override_constants/outline_size = 5

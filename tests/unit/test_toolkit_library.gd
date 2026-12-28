@@ -5,7 +5,7 @@ func test_existing_assets_resolve_and_return_copies() -> void:
 	library.scan()
 	assert_eq(library.errors.size(), 0, str(library.errors))
 	assert_eq(library.list_assets("buildings").size(), 11)
-	assert_eq(library.list_assets("vehicles").size(), 8)
+	assert_eq(library.list_assets("vehicles").size(), 9)
 	var assets := library.list_assets()
 	assets[0].size[0] = 999
 	assert_ne(library.entries[assets[0].id].size[0], 999.0)
@@ -122,3 +122,34 @@ func test_planting_seed_controls_canopy_and_preserves_material() -> void:
 	assert_eq(crowns[0].mesh.get_faces(),crowns[1].mesh.get_faces())
 	assert_true(crowns[1].mesh.get_faces() != crowns[2].mesh.get_faces())
 	assert_same(crowns[0].material_override,crowns[2].material_override)
+
+
+func test_hero_sedan_native_visual_contract() -> void:
+	var library := Library.new()
+	library.scan()
+	var entry: Dictionary = library.entries.hero_sedan
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var host := preload("res://scripts/toolkit/asset_factory.gd").create(root, entry)
+	var car: StaticBody3D = host.get_child(0)
+	assert_true(car.is_in_group("parked_vehicle"))
+	assert_eq(car.find_children("*", "CollisionShape3D", true, false).size(), 1)
+	var bounds: AABB = preload("res://scripts/toolkit/showcase_stage.gd").visible_bounds(car)
+	assert_almost_eq(bounds.size, Vector3(2.18, 1.43, 5.36), Vector3.ONE * 0.001)
+	assert_almost_eq(bounds.position.y, 0.0, 0.001)
+	var parts := car.find_children("*", "MeshInstance3D", true, false)
+	assert_eq(parts.size(), 10)
+	var triangles := 0
+	for part in parts:
+		assert_eq(part.mesh.get_surface_count(), 1)
+		var arrays: Array = part.mesh.surface_get_arrays(0)
+		assert_eq(arrays[Mesh.ARRAY_VERTEX].size(), arrays[Mesh.ARRAY_TEX_UV].size())
+		assert_eq(arrays[Mesh.ARRAY_VERTEX].size(), arrays[Mesh.ARRAY_NORMAL].size())
+		assert_gt(arrays[Mesh.ARRAY_INDEX].size(), 0)
+		assert_true(part.material_override.vertex_color_use_as_albedo)
+		triangles += part.mesh.get_faces().size() / 3
+	assert_eq(triangles, 774)
+	# The reusable visual is collision-free, independent of the parked wrapper.
+	var visual := preload("res://assets/models/hero_sedan/hero_sedan_visual.tscn").instantiate()
+	add_child_autofree(visual)
+	assert_eq(visual.find_children("*", "CollisionShape3D", true, false).size(), 0)

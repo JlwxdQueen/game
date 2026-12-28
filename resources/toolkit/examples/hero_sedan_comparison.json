@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "profile": "residential",
+  "seed": 2002,
+  "bounds": [
+    -60,
+    -50,
+    120,
+    100
+  ],
+  "preview_focus": [
+    0,
+    0,
+    -1
+  ],
+  "roads": [
+    {
+      "id": "street",
+      "points": [
+        [
+          -60,
+          0
+        ],
+        [
+          60,
+          0
+        ]
+      ],
+      "width": 12,
+      "lanes": 2,
+      "sidewalk": 3
+    }
+  ],
+  "zones": {
+    "row": {
+      "kind": "lot",
+      "rect": [
+        -42,
+        -34,
+        84,
+        25
+      ]
+    },
+    "north": {
+      "kind": "parking",
+      "rect": [
+        -25,
+        -6.2,
+        50,
+        3
+      ],
+      "y": 0.025,
+      "allow_road": true
+    },
+    "south": {
+      "kind": "parking",
+      "rect": [
+        -25,
+        3.2,
+        50,
+        3
+      ],
+      "y": 0.025,
+      "allow_road": true
+    }
+  },
+  "lots": [
+    {
+      "id": "corner",
+      "zone": "row",
+      "asset": "terrace_barber",
+      "at": [
+        0,
+        0,
+        -21
+      ]
+    }
+  ],
+  "traffic": {
+    "parking": [
+      {
+        "id": "sedan",
+        "zone": "north",
+        "asset": "sedan",
+        "at": [
+          -9,
+          0.025,
+          -4.7
+        ],
+        "rotation": 90
+      },
+      {
+        "id": "yellow_cab",
+        "zone": "north",
+        "asset": "yellow_cab",
+        "at": [
+          0,
+          0.025,
+          -4.7
+        ],
+        "rotation": 90
+      },
+      {
+        "id": "wagon",
+        "zone": "north",
+        "asset": "wagon",
+        "at": [
+          9,
+          0.025,
+          -4.7
+        ],
+        "rotation": 90
+      },
+      {
+        "id": "hero_sedan",
+        "zone": "south",
+        "asset": "hero_sedan",
+        "at": [
+          -4,
+          0.025,
+          4.7
+        ],
+        "rotation": -90
+      },
+      {
+        "id": "van",
+        "zone": "south",
+        "asset": "van",
+        "at": [
+          5,
+          0.025,
+          4.7
+        ],
+        "rotation": -90
+      }
+    ]
+  }
+}

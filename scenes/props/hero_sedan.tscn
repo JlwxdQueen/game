@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/hero_sedan/hero_sedan_visual.tscn" id="1_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(1.96, 1.43, 5.22)
+
+[node name="HeroSedan" type="StaticBody3D" groups=["parked_vehicle", "police_obstacle", "street_decoration_root"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.715, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]

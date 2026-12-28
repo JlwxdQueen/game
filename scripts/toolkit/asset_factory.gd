@@ -79,7 +79,7 @@ static func create(parent: Node3D, entry: Dictionary, options: Dictionary = {}) 
 		host.set_meta("body_size",size)
 	elif entry.kind == "scene":
 		var instance: Node3D = load(entry.path).instantiate()
-		if entry.category == "vehicles":
+		if entry.category == "vehicles" and entry.has("model"):
 			instance.set("model",int(entry.model))
 			instance.set("paint",Color(options.get("paint",entry.get("paint","596761"))))
 		if entry.id == "fire_escape": instance.set("floors",int(options.get("floors",3)))

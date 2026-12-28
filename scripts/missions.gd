@@ -12,7 +12,8 @@ const PICKUP := Layout.SUPPLIER
 const DESTINATION := Layout.DELIVERY_DROP
 const CAPTURE_POINT := Layout.YARDS
 const INTERACTION_RADIUS := 3.0
-const CARGO_ON_CAR := Vector3(0, 0.2, 1.8)
+## Cargo rests on the hero sedan trunk and remains exposed behind its body collider.
+const CARGO_ON_CAR := Vector3(0, 0.4, 2.3)
 
 var world: Node3D
 var states: Dictionary = {"delivery": State.AVAILABLE, "capture": State.AVAILABLE, "defense": State.AVAILABLE}
