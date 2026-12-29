@@ -21,8 +21,8 @@
 | [CHAR-06 Граница между телом и видом](B1-CHAR/CHAR-06.md) | P1 | S | Done | — |
 | [CHAR-07 Проба скелета и цепочки импорта](B1-CHAR/CHAR-07.md) | P1 | M | Done | — |
 | [CHAR-08 Силуэт и скиннинг героя](B1-CHAR/CHAR-08.md) | P1 | M | Done | CHAR-07, O18 |
-| [CHAR-09 Одежда и материалы героя](B1-CHAR/CHAR-09.md) | P1 | S | Ready | CHAR-08 |
-| [CHAR-10 Каталог и Showcase для персонажа](B1-CHAR/CHAR-10.md) | P1 | M | Blocked | CHAR-09 |
+| [CHAR-09 Одежда и материалы героя](B1-CHAR/CHAR-09.md) | P1 | S | Done | CHAR-08 |
+| [CHAR-10 Каталог и Showcase для персонажа](B1-CHAR/CHAR-10.md) | P1 | M | In progress | CHAR-09 |
 | [CHAR-11 Idle, шаг и бег вперёд](B1-CHAR/CHAR-11.md) | P1 | M | Ready | CHAR-07 |
 | [CHAR-12 Боковые и задние циклы](B1-CHAR/CHAR-12.md) | P1 | M | Blocked | CHAR-11 |
 | [CHAR-13 Смешивание движения по скорости](B1-CHAR/CHAR-13.md) | P1 | M | Blocked | CHAR-03, CHAR-06, CHAR-12 |

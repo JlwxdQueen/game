@@ -1,0 +1,3 @@
+[
+  {"id":"hero", "category":"characters", "kind":"scene", "path":"res://scenes/characters/harbor.tscn", "size":[0.848,1.78,0.463], "zones":[], "collision":false, "materials":["HarborFabricV1"], "showcase_view":3}
+]

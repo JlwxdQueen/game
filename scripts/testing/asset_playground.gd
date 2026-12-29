@@ -16,7 +16,8 @@ const ZONES := {
 	"vehicles": "Автомобили", "vegetation": "Растительность",
 	"fences": "Заборы и ограждения", "yards": "Дворовые объекты",
 	"industrial": "Промышленные объекты", "port": "Портовые объекты",
-	"signage": "Вывески", "decals": "Декали", "materials": "Материалы"
+	"signage": "Вывески", "decals": "Декали", "materials": "Материалы",
+	"characters": "Персонажи"
 }
 
 var library := Library.new()

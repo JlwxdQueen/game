@@ -18,7 +18,7 @@ ENV_01_REASON = 'ENV-01: macOS system CA certificates unavailable during import'
 ALL = ['pistol','combat','missions','economy','territories','logistics','police','district','demo_block']
 # Dependencies are deliberately conservative. Unknown source paths fall back to all.
 GROUPS = {
- 'toolkit':([],['test_toolkit_library','test_toolkit_roads','test_toolkit_buildings','test_toolkit_placement','test_toolkit_traffic','test_toolkit_district','test_toolkit_editing','test_toolkit_validation','test_toolkit_pipeline']),
+ 'toolkit':([],['test_toolkit_library','test_toolkit_roads','test_toolkit_buildings','test_toolkit_placement','test_toolkit_traffic','test_toolkit_district','test_toolkit_editing','test_toolkit_validation','test_toolkit_pipeline','test_playgrounds']),
  'ambient':([],['test_ambient_car','test_ambient_junction','test_ambient_population','test_ambient_roads','test_ambient_walk']),
  'ambient_session':([],['test_session_contracts']),
  'input':(['pistol','combat','missions'],['test_input_bindings','test_reload','test_character_motion','test_character_feedback','test_camera_follow']),
@@ -36,6 +36,8 @@ GROUPS = {
  'unit':([],['test_economy','test_input_bindings','test_reload','test_territories','test_economy_rules']),
 }
 EXACT = {
+ 'scripts/testing/asset_playground.gd':{'toolkit'},
+ 'tests/integration/test_playgrounds.gd':{'toolkit','visual'},
  'scenes/tests/character_lab.tscn':{'driving'},
  'scripts/testing/character_lab.gd':{'driving'},
  'tests/integration/test_character_lab.gd':{'driving'},

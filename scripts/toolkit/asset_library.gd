@@ -2,7 +2,7 @@
 extends RefCounted
 
 const Profile = preload("res://scripts/building_profile.gd")
-const CATEGORIES = ["buildings", "architecture", "roads", "vehicles", "street", "industrial", "port", "vegetation", "signage", "decals", "materials"]
+const CATEGORIES = ["buildings", "architecture", "roads", "vehicles", "street", "industrial", "port", "vegetation", "signage", "decals", "materials", "characters"]
 var entries: Dictionary = {}
 var errors: Array[String] = []
 

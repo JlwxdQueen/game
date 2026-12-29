@@ -154,6 +154,8 @@ class RunnerTests(unittest.TestCase):
         legacy,gut=select(groups_for(['scripts/toolkit/district_tool.gd']))
         self.assertEqual(legacy,[])
         self.assertIn('test_toolkit_pipeline',gut)
+        self.assertIn('test_playgrounds',gut)
+        self.assertEqual(groups_for(['scripts/testing/asset_playground.gd']), {'toolkit'})
         self.assertIn('test_scene_loading',gut)
 
     def test_watch_includes_tool_entrypoints_and_editor_plugin_config(self):

@@ -153,3 +153,64 @@ func test_hero_sedan_native_visual_contract() -> void:
 	var visual := preload("res://assets/models/hero_sedan/hero_sedan_visual.tscn").instantiate()
 	add_child_autofree(visual)
 	assert_eq(visual.find_children("*", "CollisionShape3D", true, false).size(), 0)
+
+
+func test_hero_catalog_preserves_static_skinned_view_on_pack_and_reload() -> void:
+	var library := Library.new()
+	library.scan()
+	assert_eq(library.errors, [])
+	var characters := library.list_assets("characters")
+	var heroes := characters.filter(func(item): return item.id == "hero")
+	assert_eq(heroes.size(), 1)
+	if heroes.size() != 1: return
+	var entry: Dictionary = heroes[0]
+	assert_eq(entry.id, "hero")
+	assert_eq(entry.zones, [])
+	assert_false(entry.collision)
+	assert_eq(library.list_assets("vehicles").size(), 9)
+	var factory = preload("res://scripts/toolkit/asset_factory.gd")
+	var root := Node3D.new()
+	add_child_autofree(root)
+	var host: Node3D = factory.create(root, entry)
+	assert_eq(host.get_meta("asset_id"), "hero")
+	_assert_static_hero(host)
+	var packed: PackedScene = factory.pack(host)
+	assert_not_null(packed)
+	if packed == null: return
+	assert_eq(DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.toolkit-cache")), OK)
+	var path := "res://.toolkit-cache/char10-hero-%s-%s.tscn" % [OS.get_process_id(), Time.get_ticks_usec()]
+	var saved := ResourceSaver.save(packed, path)
+	assert_eq(saved, OK)
+	if saved != OK: return
+	var reloaded: PackedScene = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	assert_not_null(reloaded)
+	if reloaded != null:
+		var copy: Node3D = reloaded.instantiate()
+		add_child_autofree(copy)
+		_assert_static_hero(copy)
+	assert_eq(DirAccess.remove_absolute(ProjectSettings.globalize_path(path)), OK)
+
+
+func _assert_static_hero(host: Node3D) -> void:
+	assert_eq(host.find_children("*", "CollisionObject3D", true, false).size(), 0)
+	assert_eq(host.find_children("*", "CollisionShape3D", true, false).size(), 0)
+	var meshes := host.find_children("*", "MeshInstance3D", true, false)
+	assert_eq(meshes.size(), 1)
+	if meshes.size() != 1: return
+	var body: MeshInstance3D = meshes[0]
+	var skeleton := body.get_node_or_null(body.skeleton) as Skeleton3D
+	assert_not_null(skeleton)
+	assert_not_null(body.skin)
+	if skeleton == null or body.skin == null: return
+	assert_eq(skeleton.get_bone_count(), 22)
+	assert_eq(body.skin.get_bind_count(), 22)
+	assert_eq(body.mesh.get_surface_count(), 1)
+	assert_eq(body.get_active_material(0).albedo_texture.resource_path, "res://assets/textures/characters/harbor.png")
+	var bounds: AABB = preload("res://scripts/toolkit/showcase_stage.gd").visible_bounds(host)
+	assert_almost_eq(bounds.size, Vector3(0.848, 1.78, 0.463), Vector3.ONE * 0.005)
+	assert_almost_eq(bounds.position.y, 0.0, 0.005)
+	for animator in host.find_children("*", "AnimationPlayer", true, false):
+		assert_eq(animator.autoplay, "")
+		assert_false(animator.is_playing())
+	for node in host.find_children("*", "Node", true, false):
+		assert_null(node.get_script())

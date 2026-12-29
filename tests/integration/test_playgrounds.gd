@@ -14,6 +14,8 @@ func test_catalog_coverage_clear_walkways_and_navigation() -> void:
 	var library := Library.new()
 	library.scan()
 	assert_eq(lab.exhibits.size(), library.entries.size())
+	assert_true(lab.zones.has("characters"))
+	assert_true(lab.zones.get("characters", []).has("hero"))
 	var ids: Array = lab.exhibits.keys()
 	for i in ids.size():
 		var id: String = ids[i]

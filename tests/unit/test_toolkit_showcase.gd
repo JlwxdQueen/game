@@ -120,3 +120,58 @@ func test_review_reports_only_changed_views_after_acceptance() -> void:
 	var same_pixels := await audit.capture(entries, "quick")
 	assert_eq(same_pixels.identical, 1)
 	assert_eq(same_pixels.sheets, [])
+
+
+class ChangedHeroTexture extends "res://scripts/toolkit/showcase_fingerprint.gd":
+	var texture_seen := false
+
+	func file_hash(path: String) -> String:
+		var digest := super.file_hash(path)
+		if path == "res://assets/textures/characters/harbor.png":
+			texture_seen = true
+			return ("different pixels:" + digest).sha256_text()
+		return digest
+
+
+func test_hero_fingerprint_includes_external_atlas() -> void:
+	var library := Library.new()
+	library.scan()
+	assert_true(library.entries.has("hero"))
+	if not library.entries.has("hero"): return
+	var entry: Dictionary = library.entries.hero
+	var stage := Stage.new()
+	add_child_autofree(stage)
+	stage.stage(entry)
+	var settings := {"resolution":"640x400"}
+	var original := Fingerprint.new().key(entry, stage, settings)
+	assert_eq(Fingerprint.new().key(entry, stage, settings), original)
+	var changed := ChangedHeroTexture.new()
+	assert_ne(changed.key(entry, stage, settings), original)
+	assert_true(changed.texture_seen)
+
+
+func test_hero_review_skips_accepted_unchanged_views() -> void:
+	var library := Library.new()
+	library.scan()
+	assert_true(library.entries.has("hero"))
+	if not library.entries.has("hero"): return
+	var audit := Audit.new()
+	audit.cache = "res://.toolkit-cache/showcase-hero-test-%s-%s" % [OS.get_process_id(), Time.get_ticks_usec()]
+	audit.stage = FixtureStage.new()
+	audit.label = Label.new()
+	add_child_autofree(audit.stage)
+	add_child_autofree(audit.label)
+	var entries := [library.entries.hero]
+	var initial := await audit.capture(entries, "standard")
+	assert_true(initial.ok, str(initial))
+	if not initial.ok: return
+	assert_eq(initial.changed, ["hero"])
+	assert_eq(initial.sheets.size(), 1)
+	assert_eq(initial.game_frames.size(), 1)
+	assert_true(audit.accept({"manifest":initial.manifest, "ids":["hero"]}).ok)
+	var unchanged := await audit.capture(entries, "standard")
+	assert_true(unchanged.ok, str(unchanged))
+	assert_eq(unchanged.unchanged, 1)
+	assert_eq(unchanged.cache_hits, 1)
+	assert_eq(unchanged.sheets, [])
+	assert_eq(unchanged.game_frames, [])

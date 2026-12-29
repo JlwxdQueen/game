@@ -59,7 +59,9 @@ Python 3.9+ (stdlib), установленный Godot 4.8; `GODOT_BIN` пере
 
 [assets/*.json](resources/toolkit/assets) автоматически регистрируются по алфавиту. Запись: уникальный `id`, `category`, `kind`, габарит `size:[x,y,z]`, разрешённые `zones`, `collision`, `materials`; у scene/profile — project `path`. Обычная новая модель добавляется PackedScene-регистрацией, без новой recipe в коде.
 
-Категории: buildings, architecture, roads, vehicles, street, industrial, port, vegetation, signage, decals, materials. Есть семь building profiles, три составных жилых здания, склад, восемь моделей статичных авто, архитектурные сцены, существующие рецепты props, материалы и шаблон дороги. Точный список получать `./dev assets`, а не считать документы каталогом идентификаторов.
+Категории: buildings, architecture, roads, vehicles, street, industrial, port, vegetation, signage, decals, materials, characters. Есть семь building profiles, три составных жилых здания, склад, восемь моделей статичных авто, архитектурные сцены, существующие рецепты props, материалы и шаблон дороги. Точный список получать `./dev assets`, а не считать документы каталогом идентификаторов.
+
+Персонажи: `./dev assets characters`, `./dev showcase review --id hero` и `./dev playtest assets` (зона «Персонажи»). [hero](resources/toolkit/assets/characters.json) использует [Harbor D](scenes/characters/harbor.tscn) в rest-позе без ввода, AI, коллизий и autoplay. Пустые zones исключают обычное размещение в районе; статический экспорт через asset не превращает выставочный вид в игрового NPC. [CHAR-10](docs/backlog/B1-CHAR/CHAR-10.md) ожидает ручного обзора.
 
 [Жилой ряд](resources/toolkit/examples/residential_courts.json) · [Сцена F6](scenes/generated/residential_courts.tscn) · [Каталог](resources/toolkit/assets/residential.json). В `lots` задавать `asset` явно. Фасад направлен по +Z, точка привязки в центре участка на земле. Для этих PackedScene размеры и этажность фиксированы. Параметры профиля `width/depth/height/floors` отклоняются, чтобы границы размещения совпадали с моделью. Случайный выбор старого профиля residential сохранён.
 
