@@ -77,6 +77,7 @@ func _ready() -> void:
 	DistrictBuilder.new().build(self)
 	player = PlayerScript.new()
 	add_child(player)
+	preload("res://scripts/presentation/hero_visual.gd").install(player)
 	player.position = Layout.PLAYER_SPAWN
 	player.pistol.shot_committed.connect(on_shot_committed)
 	player.pistol.fired.connect(on_pistol_fired)

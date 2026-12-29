@@ -20,6 +20,7 @@ func after_each() -> void:
 
 
 func test_export_matches_source_and_has_the_expected_course() -> void:
+	assert_true(lab.player.model.has_node("HarborD/Adult/Skeleton3D/Harbor"))
 	var yard := lab.get_node("Yard")
 	assert_eq_deep(yard.get_meta("toolkit_config"),
 		JSON.parse_string(FileAccess.get_file_as_string(YardSource)))

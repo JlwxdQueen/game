@@ -43,6 +43,7 @@ func _ready() -> void:
 	InputBindings.configure()
 	CityEnvironment.build(self)
 	add_child(player)
+	preload("res://scripts/presentation/hero_visual.gd").install(player)
 	add_child(car)
 	var shadows := preload("res://scripts/contact_shadows.gd").new()
 	add_child(shadows)

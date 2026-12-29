@@ -5,7 +5,7 @@ P1 · M · [Epic](EPIC.md) · [Дизайн](DESIGN.md#анимация) · [О�
 ```json backlog
 {
   "id": "CHAR-11",
-  "status": "Blocked",
+  "status": "Ready",
   "role": "anim",
   "depends_on": ["CHAR-07"],
   "paths": {
